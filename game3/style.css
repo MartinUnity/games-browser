@@ -73,6 +73,9 @@ body {
 
 .hud-col { display: flex; flex-direction: column; gap: 6px; }
 .hud-col.hud-right { align-items: flex-end; }
+
+/* keep HUD clear of the 3-button topbar */
+#hud .hud-col.hud-right { margin-right: 124px; }
 .hud-mid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 
 .hud-box {
@@ -182,6 +185,7 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 8px;
+  text-decoration: none;
   border: 1px solid rgba(157, 77, 255, 0.3);
   background: rgba(8, 6, 16, 0.6);
   color: var(--cyan);
@@ -197,6 +201,16 @@ body {
 }
 
 .icon-btn.muted { color: var(--dim); text-decoration: line-through; }
+
+.back-link {
+  color: var(--dim);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back-link:hover { color: var(--text); }
 
 /* ---------- Overlays ---------- */
 #overlay {

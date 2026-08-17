@@ -105,7 +105,7 @@ const Audio = {
     attack = attack == null ? 0.004 : attack;
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + attack);
-    g.gain.exponentialRampToTimeConstant(0.0001, t0 + dur);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   },
 
   tone(opt) {

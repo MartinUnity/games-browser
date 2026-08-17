@@ -280,13 +280,14 @@ kbd {
 }
 
 /* keep topbar clear of the HUD right column */
-#hud .hud-col.hud-right { margin-right: 74px; }
+#hud .hud-col.hud-right { margin-right: 124px; }
 
 .icon-btn {
   font-size: 13px;
   width: 34px;
   height: 34px;
   border-radius: 8px;
+  text-decoration: none;
   background: rgba(4, 12, 8, 0.7);
   border: 1px solid rgba(61, 255, 143, 0.3);
   color: var(--text);
@@ -294,6 +295,16 @@ kbd {
   transition: all 0.12s ease;
 }
 .icon-btn:hover { border-color: var(--green); }
+
+.back-link {
+  color: var(--dim);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.back-link:hover { color: var(--text); }
 
 /* ---------- overlays / screens ---------- */
 #overlay {
