@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bastion</title>
+  <meta name="description" content="Bastion — a grid tower defense. Twelve waves, four tower types, one core to hold. Vanilla JS, Web Audio, CC0 music." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2307110c'/%3E%3Cpath d='M50 20 L76 35 L76 65 L50 80 L24 65 L24 35 Z' fill='none' stroke='%233dff8f' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%233dff8f'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-col">
+          <div class="hud-box">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">BEST</span>
+            <span id="hud-best" class="hud-value">0</span>
+          </div>
+        </div>
+        <div class="hud-mid">
+          <div class="hud-box">
+            <span class="hud-label">WAVE</span>
+            <span id="hud-wave" class="hud-value hud-wave-val">1/12</span>
+          </div>
+          <div id="hud-phase" class="hud-phase">STANDBY</div>
+        </div>
+        <div class="hud-col hud-right">
+          <div class="hud-box">
+            <span class="hud-label">GOLD</span>
+            <span id="hud-gold" class="hud-value hud-gold-val">&#9672; 220</span>
+          </div>
+          <div class="hud-box hud-core-box">
+            <span class="hud-label">CORE</span>
+            <div class="core-wrap"><div id="core-fill" class="core-fill ok"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom build bar -->
+      <div id="buildbar" class="hidden">
+        <button class="tower-btn" id="tb-pulse" title="Fast single-target rounds (1)">
+          <span class="tb-icon" style="color:#4dd8ff">&#9673;</span>
+          <span class="tb-name">PULSE</span>
+          <span class="tb-cost">&#9672; 50</span>
+          <span class="tb-key">1</span>
+        </button>
+        <button class="tower-btn" id="tb-frost" title="Chills enemies, -45% speed (2)">
+          <span class="tb-icon" style="color:#8fc7ff">&#10052;</span>
+          <span class="tb-name">FROST</span>
+          <span class="tb-cost">&#9672; 60</span>
+          <span class="tb-key">2</span>
+        </button>
+        <button class="tower-btn" id="tb-tesla" title="Lightning chains to 3 foes (3)">
+          <span class="tb-icon" style="color:#ffd23d">&#991;</span>
+          <span class="tb-name">TESLA</span>
+          <span class="tb-cost">&#9672; 90</span>
+          <span class="tb-key">3</span>
+        </button>
+        <button class="tower-btn" id="tb-mortar" title="Lobs shells, area blast (4)">
+          <span class="tb-icon" style="color:#ff7a3d">&#9675;</span>
+          <span class="tb-name">MORTAR</span>
+          <span class="tb-cost">&#9672; 110</span>
+          <span class="tb-key">4</span>
+        </button>
+
+        <button id="btn-wave" class="btn btn-wave">
+          <span id="btn-wave-label">CALL WAVE 1</span>
+          <kbd>SPACE</kbd>
+        </button>
+
+        <div id="tower-panel" class="hidden">
+          <div class="tp-head">
+            <span id="panel-name" class="tp-name">PULSE</span>
+            <span id="panel-lvl" class="tp-lvl">LV 1</span>
+          </div>
+          <div id="panel-stats" class="tp-stats">DMG 13</div>
+          <div class="tp-btns">
+            <button id="btn-upgrade" class="btn btn-small btn-primary">UPGRADE</button>
+            <button id="btn-sell" class="btn btn-small">SELL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-right controls -->
+      <div id="topbar">
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">&#10074;&#10074;</button>
+        <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">&#128266;</button>
+      </div>
+
+      <!-- Center messages / overlays -->
+      <div id="overlay">
+        <!-- Menu -->
+        <section id="screen-menu" class="screen">
+          <h1 class="logo">BA<span>STION</span></h1>
+          <p class="tagline">Twelve waves. One core. Hold the line.</p>
+          <button id="btn-play" class="btn btn-primary">DEFEND</button>
+          <div class="hs-wrap">
+            <h2 class="hs-title">HIGH SCORES</h2>
+            <ol id="hs-list" class="hs-list"></ol>
+          </div>
+          <p class="hint">1&ndash;4 pick tower &middot; click the grid to build &middot; click a tower to upgrade / sell &middot; Space calls the wave &middot; P pause &middot; M mute</p>
+        </section>
+
+        <!-- Pause -->
+        <section id="screen-pause" class="screen hidden">
+          <h2 class="big">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-quit" class="btn">QUIT</button>
+          </div>
+        </section>
+
+        <!-- Game over -->
+        <section id="screen-over" class="screen hidden">
+          <h2 class="big over-title">CORE BREACHED</h2>
+          <p class="final-score">Score <span id="over-score">0</span></p>
+          <p id="over-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="over-entry" class="hidden">
+            <p class="entry-label">Stamp your initials on the hull</p>
+            <form id="hs-form">
+              <input id="hs-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn btn-primary">REBUILD</button>
+            <button id="btn-menu" class="btn">MENU</button>
+          </div>
+        </section>
+
+        <!-- Win -->
+        <section id="screen-win" class="screen hidden">
+          <h2 class="big win-title">GRID SECURED</h2>
+          <p class="final-score">Final score <span id="win-score">0</span></p>
+          <p class="win-bonus-line">Core integrity bonus: <span id="win-bonus">+0</span></p>
+          <p id="win-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="win-entry" class="hidden">
+            <p class="entry-label">Stamp your initials on the hull</p>
+            <form id="win-form">
+              <input id="win-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-win-retry" class="btn btn-primary">DEFEND AGAIN</button>
+            <button id="btn-win-menu" class="btn">MENU</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p id="footer">Bastion &middot; vanilla JS, Web Audio &amp; CC0 music (OpenGameArt / Liberated Pixel Cup)</p>
+  </div>
+  <script src="waves.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
