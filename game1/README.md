@@ -25,6 +25,7 @@ python3 -m http.server 8080
 | Click / tap / `Space` | Launch ball |
 | `P` or `Esc` | Pause / resume |
 | `M` | Mute / unmute |
+| House button (top-right) | Back to the game menu |
 
 ## Gameplay
 

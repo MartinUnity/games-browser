@@ -30,6 +30,7 @@ python3 -m http.server 8080
 | Right-click / `Esc` | Cancel build mode / deselect |
 | `P` | Pause / resume |
 | `M` | Mute / unmute |
+| House button (top-right) | Back to the game menu |
 
 You can build and upgrade **mid-wave** — the build bar never closes.
 

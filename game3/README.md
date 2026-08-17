@@ -26,6 +26,7 @@ python3 -m http.server 8080
 | Click / hold / `Space` / touch | Fire bolts |
 | `P` or `Esc` | Pause / resume |
 | `M` | Mute / unmute |
+| House button (top-right) | Back to the game menu |
 
 On touch devices the crossbow auto-aims at the nearest foe while you drag.
 
