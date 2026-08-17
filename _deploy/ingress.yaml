@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: games
+  namespace: web
+  annotations: 
+    cert-manager.io/cluster-issuer: "letsencrypt"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: games.skytech.dk
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: games
+            port:
+              number: 8095
+  tls:
+  - hosts:
+    - games.skytech.dk
+    secretName: games-skytech-tls
