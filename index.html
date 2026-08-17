@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games Browser</title>
+  <meta name="description" content="A collection of browser games — no install, no build step, just click and play." />
+  <style>
+    :root {
+      --bg-0: #060409;
+      --bg-1: #120d1e;
+      --text: #e8e4f2;
+      --dim: #8b83a8;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(1200px 700px at 50% -10%, #241435 0%, var(--bg-1) 45%, var(--bg-0) 100%);
+      color: var(--text);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      gap: 32px;
+    }
+    header { text-align: center; }
+    h1 {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      background: linear-gradient(90deg, #4dd8ff, #9d4dff, #ff9d2e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    header p { color: var(--dim); margin-top: 8px; font-size: 14px; letter-spacing: 1px; }
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      width: 100%;
+      max-width: 860px;
+    }
+    a.card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 26px 20px;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(14, 10, 24, 0.6);
+      border: 1px solid rgba(157, 77, 255, 0.25);
+      border-radius: 14px;
+      transition: all 0.15s ease;
+    }
+    a.card:hover {
+      border-color: var(--accent, #9d4dff);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--accent, #9d4dff) 35%, transparent);
+      transform: translateY(-3px);
+    }
+    .card .icon { font-size: 44px; line-height: 1; }
+    .card h2 { font-size: 19px; letter-spacing: 2px; color: var(--accent, #9d4dff); }
+    .card p { color: var(--dim); font-size: 13px; text-align: center; line-height: 1.5; }
+    footer { color: #4a4266; font-size: 12px; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>GAMES BROWSER</h1>
+    <p>Pick a game — no install, no build step, just play.</p>
+  </header>
+  <main>
+    <a class="card" href="game1/index.html" style="--accent: #4dd8ff">
+      <span class="icon">&#127919;</span>
+      <h2>NEON BREAKER</h2>
+      <p>Neon arcade brick breaker. Bounce, break, don't let the ball drop.</p>
+    </a>
+    <a class="card" href="game2/index.html" style="--accent: #9d4dff">
+      <span class="icon">&#128640;</span>
+      <h2>STARFALL</h2>
+      <p>Vertical space shooter. Eight stages, a boss on each, bombs and combos.</p>
+    </a>
+    <a class="card" href="game3/index.html" style="--accent: #ff9d2e">
+      <span class="icon">&#128481;</span>
+      <h2>GRIM DELVE</h2>
+      <p>Dark-fantasy dungeon crawler. Ten floors, ten bosses, a crypt shop.</p>
+    </a>
+  </main>
+  <footer>vanilla JS &middot; canvas &middot; web audio &middot; runs from file://</footer>
+</body>
+</html>

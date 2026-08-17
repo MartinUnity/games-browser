@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Starfall</title>
+  <meta name="description" content="Starfall — a chiptune space shooter with 8 stages, bosses, power-ups and a highscore board." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230b0620'/%3E%3Cpath d='M50 18 L66 74 L50 62 L34 74 Z' fill='%234dd8ff'/%3E%3Ccircle cx='50' cy='86' r='6' fill='%23ff9d2e'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-col">
+          <div class="hud-box">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">BEST</span>
+            <span id="hud-best" class="hud-value">0</span>
+          </div>
+        </div>
+        <div class="hud-mid">
+          <div class="hud-box">
+            <span class="hud-label">STAGE</span>
+            <span id="hud-stage" class="hud-value">1/8</span>
+          </div>
+          <div id="hud-combo" class="hud-combo hidden">COMBO x2</div>
+        </div>
+        <div class="hud-col hud-right">
+          <div class="hud-box">
+            <span class="hud-label">SHIPS</span>
+            <span id="hud-lives" class="hud-value hud-lives-val">▲▲▲</span>
+          </div>
+          <div class="hud-box">
+            <span id="hud-weapon" class="hud-weapon">PWR ▮▯▯▯</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boss health bar -->
+      <div id="boss-bar" class="hidden">
+        <span id="boss-name" class="boss-name">WARDEN</span>
+        <div class="boss-track"><div id="boss-fill" class="boss-fill"></div></div>
+      </div>
+
+      <!-- Top-right controls -->
+      <div id="topbar">
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">&#10074;&#10074;</button>
+        <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">&#128266;</button>
+      </div>
+
+      <!-- Bomb button (touch / mouse) -->
+      <button id="btn-bomb" class="bomb-btn hidden" title="Bomb (Space / right-click)">BOMB ×3</button>
+
+      <!-- Center messages / overlays -->
+      <div id="overlay">
+        <!-- Menu -->
+        <section id="screen-menu" class="screen">
+          <h1 class="logo">STAR<span>FALL</span></h1>
+          <p class="tagline">Eight stages. One empire. Zero mercy.</p>
+          <button id="btn-play" class="btn btn-primary">PLAY</button>
+          <div class="hs-wrap">
+            <h2 class="hs-title">HIGH SCORES</h2>
+            <ol id="hs-list" class="hs-list"></ol>
+          </div>
+          <p class="hint">Mouse / touch / WASD to fly &middot; auto-fire &middot; Space or right-click for bomb</p>
+        </section>
+
+        <!-- Stage intro -->
+        <section id="screen-level" class="screen hidden">
+          <h2 class="level-title" id="level-title">STAGE 1</h2>
+          <p class="level-name" id="level-name">First Contact</p>
+          <p class="hint">GET READY</p>
+        </section>
+
+        <!-- Pause -->
+        <section id="screen-pause" class="screen hidden">
+          <h2 class="big">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-quit" class="btn">QUIT</button>
+          </div>
+        </section>
+
+        <!-- Game over -->
+        <section id="screen-over" class="screen hidden">
+          <h2 class="big over-title">GAME OVER</h2>
+          <p class="final-score">Score <span id="over-score">0</span></p>
+          <p id="over-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="over-entry" class="hidden">
+            <p class="entry-label">Enter your initials</p>
+            <form id="hs-form">
+              <input id="hs-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-menu" class="btn">MENU</button>
+          </div>
+        </section>
+
+        <!-- Win -->
+        <section id="screen-win" class="screen hidden">
+          <h2 class="big win-title">EMPIRE DESTROYED</h2>
+          <p class="final-score">Final score <span id="win-score">0</span></p>
+          <p id="win-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="win-entry" class="hidden">
+            <p class="entry-label">Enter your initials</p>
+            <form id="win-form">
+              <input id="win-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-win-retry" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-win-menu" class="btn">MENU</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p id="footer">Starfall &middot; built with vanilla JS, Web Audio &amp; CC0 chiptune by SketchyLogic</p>
+  </div>
+  <script src="stages.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
