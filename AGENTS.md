@@ -26,6 +26,11 @@ Each `gameN/` directory is a fully self-contained game.
 - SFX are synthesized live with the Web Audio API; only background music is
   an MP3 file.
 - `localStorage` is fine (used for highscores).
+- **Write files in small chunks.** Long single writes (roughly >5–6 KB)
+  have repeatedly hit output limits and produced truncated files. Write new
+  files in 2–4 KB pieces: create with `write`, then append with
+  `bash` heredocs (`cat >> file << 'EOF'`) or targeted `edit` calls.
+  Prefer several small `edit` calls over one large one for changes too.
 
 ## Per-game file layout
 
