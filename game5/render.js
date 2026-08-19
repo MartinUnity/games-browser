@@ -436,7 +436,7 @@ function drawBubble(g, b) {
 
 /* -------------------------------------------------------- entities -- */
 function drawEntities(g, state) {
-  const t = state.time;
+  const t = state.clock;
 
   // Water pools and columns (behind actors).
   for (const w of state.waters) {
@@ -574,7 +574,7 @@ function drawEntities(g, state) {
 /* ----------------------------------------------------- main draw -- */
 function draw(g, state) {
   const level = LEVELS[state.level];
-  drawBackground(g, level, state.time);
+  drawBackground(g, level, state.clock);
   drawPlatforms(g, level, state.front, state.back);
   drawEntities(g, state);
 }

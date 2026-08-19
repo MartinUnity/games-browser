@@ -86,6 +86,7 @@ function loadLevel(i) {
   }
   G.spawnT = 1;
   G.spawnX = 64;
+  scheduleLightning(); // cave 9: a lightning bubble drifts in
   // Spawn point: find a floor column near the left.
   for (let c = 1; c < 8; c++) {
     if (G.front[ROWS - 1][c] === 1) { G.spawnX = c * TILE + 16; break; }
@@ -205,7 +206,7 @@ function updatePlayer(dt) {
   }
   if (bubblePressed) tryFireBubble();
 
-  p.vy = Math.min(900, p.vy + GRAV * dt);
+  if (!p.grounded) p.vy = Math.min(900, p.vy + GRAV * dt);
 
   // --- horizontal
   const px = p.x;
@@ -247,8 +248,8 @@ function updatePlayer(dt) {
   p.y += p.vy * dt;
   if (p.vy > 0) {
     if (rectSolid(p.z, p.x, p.y, p.hw, p.hh)) {
-      // land on top of the tile
-      const r = Math.floor((p.y + p.hh - 2 - TOP) / TILE) + 1;
+      // land on top of the tile the bottom probe entered
+      const r = Math.floor((p.y + p.hh - 2 - TOP) / TILE);
       const topY = TOP + r * TILE;
       p.y = topY - p.hh;
       p.vy = 0;
@@ -480,14 +481,14 @@ function groundEnemyUpdate(e, dt, speed) {
     }
   }
 
-  e.vy = Math.min(900, e.vy + GRAV * dt);
+  if (!e.grounded) e.vy = Math.min(900, e.vy + GRAV * dt);
   e.x += e.vx * dt;
   e.x = Math.max(12, Math.min(948, e.x));
   if (rectSolid(0, e.x, e.y, e.hw, e.hh)) e.x -= e.vx * dt;
   e.y += e.vy * dt;
   if (e.vy > 0) {
     if (rectSolid(0, e.x, e.y, e.hw, e.hh)) {
-      const r = Math.floor((e.y + e.hh - 2 - TOP) / TILE) + 1;
+      const r = Math.floor((e.y + e.hh - 2 - TOP) / TILE);
       e.y = TOP + r * TILE - e.hh;
       e.vy = 0;
       e.grounded = true;
