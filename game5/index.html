@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bubble Caverns</title>
+  <meta name="description" content="Bubble Caverns — a bubble-spitting platformer through ten monster-filled caves. Vanilla JS, Web Audio, CC0 music." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23141031'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%238fd8ff' stroke-width='8'/%3E%3Ccircle cx='40' cy='40' r='7' fill='%23d8f4ff'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game" width="960" height="600"></canvas>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-col">
+          <div class="hud-box">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">BEST</span>
+            <span id="hud-best" class="hud-value">0</span>
+          </div>
+        </div>
+        <div class="hud-mid">
+          <div class="hud-box">
+            <span class="hud-label">CAVE</span>
+            <span id="hud-level" class="hud-value hud-level-val">1/10</span>
+          </div>
+          <div id="hud-phase" class="hud-phase">READY</div>
+        </div>
+        <div class="hud-col hud-right">
+          <div class="hud-box">
+            <span class="hud-label">LIVES</span>
+            <span id="hud-lives" class="hud-value hud-lives">&#128013;</span>
+          </div>
+          <div class="hud-box">
+            <span class="hud-label">TIME</span>
+            <span id="hud-time" class="hud-value">4:00</span>
+          </div>
+          <div class="hud-box hud-power-box">
+            <span class="hud-label">POWER</span>
+            <span id="hud-power" class="hud-value hud-power-val"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-right controls -->
+      <div id="topbar">
+        <a id="btn-home" class="icon-btn" href="../index.html" title="Back to game menu" aria-label="Back to game menu">&#127968;</a>
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">&#10074;&#10074;</button>
+        <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">&#128266;</button>
+      </div>
+
+      <!-- Center messages / overlays -->
+      <div id="overlay">
+        <!-- Menu -->
+        <section id="screen-menu" class="screen">
+          <h1 class="logo">BUB<span>BLE</span> CAVERNS</h1>
+          <p class="tagline">Ten caves. One dino. Spittin&rsquo; bubbles.</p>
+          <button id="btn-play" class="btn btn-primary">PLAY</button>
+          <div class="hs-wrap">
+            <h2 class="hs-title">HIGH SCORES</h2>
+            <ol id="hs-list" class="hs-list"></ol>
+          </div>
+          <p class="hint">&larr;&rarr; / A D run &middot; Space jump &middot; X bubble &middot; P pause &middot; M mute</p>
+          <p class="hint">Spit a bubble to trap a monster, then pop the bubble before it floats away. Cluster bubbles and pop them all at once for big chains.</p>
+          <a class="back-link" href="../index.html" title="Back to game menu">&#127968; game menu</a>
+        </section>
+
+        <!-- Pause -->
+        <section id="screen-pause" class="screen hidden">
+          <h2 class="big">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-quit" class="btn">QUIT</button>
+          </div>
+        </section>
+
+        <!-- Game over -->
+        <section id="screen-over" class="screen hidden">
+          <h2 class="big over-title">CAVE-IN!</h2>
+          <p class="final-score">Score <span id="over-score">0</span></p>
+          <p id="over-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="over-entry" class="hidden">
+            <p class="entry-label">Carve your initials into the stone</p>
+            <form id="hs-form">
+              <input id="hs-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn btn-primary">TRY AGAIN</button>
+            <button id="btn-menu" class="btn">MENU</button>
+          </div>
+        </section>
+
+        <!-- Win -->
+        <section id="screen-win" class="screen hidden">
+          <h2 class="big win-title">CAVES CLEARED!</h2>
+          <p class="final-score">Final score <span id="win-score">0</span></p>
+          <p class="win-bonus-line">Clear bonus: <span id="win-bonus">+0</span></p>
+          <p id="win-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="win-entry" class="hidden">
+            <p class="entry-label">Carve your initials into the stone</p>
+            <form id="win-form">
+              <input id="win-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-win-retry" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-win-menu" class="btn">MENU</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p id="footer">Bubble Caverns &middot; vanilla JS, Web Audio &amp; CC0 music (OpenGameArt)</p>
+  </div>
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

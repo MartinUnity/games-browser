@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game4/`), is
+is `game5/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -12,6 +12,7 @@ landing page).
 | **Starfall** | [`game2/`](game2/) | Vertical space shooter — 8 stages, bosses, bombs, combos |
 | **Grim Delve** | [`game3/`](game3/) | Dark-fantasy dungeon crawler — 10 floors, 10 bosses, crypt shop |
 | **Bastion** | [`game4/`](game4/) | Circuit-board tower defense — 4 tower types, 12 waves, 2 bosses |
+| **Bubble Caverns** | [`game5/`](game5/) | Bubble-spitting dino platformer — 10 caves, monster traps, chain pops |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. See [`AGENTS.md`](AGENTS.md) for the conventions used in this repo.
