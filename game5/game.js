@@ -370,6 +370,8 @@ function updateBubbles(dt) {
           const e = b.enemy;
           e.dead = false;
           e.x = b.x; e.y = b.y;
+          e.vx = 0; e.vy = 0;
+          e.grounded = false;
           e.facing = Math.random() < 0.5 ? -1 : 1;
           G.enemies.push(e);
           b.enemy = null;
@@ -489,7 +491,7 @@ function groundEnemyUpdate(e, dt, speed) {
   } else if (!groundAhead) {
     if (playerBelow) {
       // drop off toward the player
-    } else if (Math.random() < dt * 1.5) {
+    } else {
       e.facing *= -1;
     }
   }
@@ -520,11 +522,12 @@ function groundEnemyUpdate(e, dt, speed) {
   // pit
   if (e.y - e.hh > 620) {
     const lv = LEVELS[G.level];
-    if (lv.holes) {
-      e.x = 60 + Math.random() * 840;
-      e.y = -30;
-      e.vy = 0;
-      burst(e.x, 30, "#bfe8ff", 6, 80);
+      if (lv.holes) {
+        e.x = 60 + Math.random() * 840;
+        e.y = -30;
+        e.vy = 0;
+        e.grounded = false;
+        burst(e.x, 30, "#bfe8ff", 6, 80);
     } else {
       e.dead = true; // walked into the abyss — counts as cleared
     }
