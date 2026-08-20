@@ -281,26 +281,36 @@ function buildSprites() {
   S.drunk = pair(drunk, mirrorSprite(drunk));
   S.balloon = makeSprite(BALLOON, BALLOON_PAL);
   S.skel = makeSprite(SKEL, SKEL_PAL);
+  // Pre-render red "angry" variants (source-atop tint on a transparent canvas).
+  for (const k of ["dino", "walker", "whale", "pulpul", "roller", "drunk"]) {
+    S[k].angry = tintSprite(S[k].main);
+    S[k].angryFlip = mirrorSprite(S[k].angry);
+  }
   S.foods = FOODS.map((f) => makeSprite(f, FOOD_PAL, 2));
   S.candy = makeSprite(POWER_CANDY, POWER_PAL, 2);
   S.shoes = makeSprite(POWER_SHOES, POWER_PAL, 2);
   S.heart = makeSprite(POWER_HEART, POWER_PAL, 2);
 }
 
-// Draws a sprite centered on (x, y) with optional red angry tint.
+// Red-tinted copy of a sprite (tint only hits the sprite's opaque pixels).
+function tintSprite(main) {
+  const c = document.createElement("canvas");
+  c.width = main.width;
+  c.height = main.height;
+  const g = c.getContext("2d");
+  g.drawImage(main, 0, 0);
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = "rgba(255, 48, 48, 0.5)";
+  g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+// Draws a sprite centered on (x, y); `angry` swaps in the red variant.
 function blit(g, spr, x, y, flip, angry) {
-  const img = flip ? spr.flip : spr.main;
-  g.globalAlpha = 1;
+  let img;
+  if (flip) img = angry && spr.angryFlip ? spr.angryFlip : spr.flip;
+  else img = angry && spr.angry ? spr.angry : spr.main;
   g.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
-  if (angry) {
-    g.globalAlpha = 0.35;
-    g.globalCompositeOperation = "source-atop";
-    g.fillStyle = "#ff3030";
-    // tint the sprite's bounding box
-    g.fillRect(Math.round(x - img.width / 2), Math.round(y - img.height / 2), img.width, img.height);
-    g.globalCompositeOperation = "source-over";
-    g.globalAlpha = 1;
-  }
 }
 
 /* -------------------------------------------------------- background -- */

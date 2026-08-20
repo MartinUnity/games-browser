@@ -244,7 +244,6 @@ function updatePlayer(dt) {
   }
 
   // --- vertical
-  const py = p.y;
   p.y += p.vy * dt;
   if (p.vy > 0) {
     if (rectSolid(p.z, p.x, p.y, p.hw, p.hh)) {
@@ -256,7 +255,8 @@ function updatePlayer(dt) {
       if (!p.grounded) G.sfx.land();
       p.grounded = true;
     } else {
-      p.grounded = false;
+      // grounded probe: feet within 3px of a surface
+      p.grounded = rectSolid(p.z, p.x, p.y + 3, p.hw, p.hh);
     }
   } else if (p.vy < 0) {
     if (rectSolid(p.z, p.x, p.y, p.hw, p.hh)) {
@@ -264,10 +264,7 @@ function updatePlayer(dt) {
       p.y = TOP + (r + 1) * TILE + p.hh;
       p.vy = 0;
     }
-  }
-  // grounded probe
-  if (p.vy === 0) {
-    p.grounded = rectSolid(p.z, p.x, p.y + 2, p.hw, p.hh);
+    p.grounded = false;
   }
 
   // fell into the pit
@@ -350,6 +347,7 @@ function updateBubbles(dt) {
         b.state = "rise";
         b.enemy = hit;
         hit.dead = true;
+        b.trapT = 8; // enemies escape if not popped in time
         continue;
       }
       // player pops it
@@ -364,6 +362,21 @@ function updateBubbles(dt) {
         b.x += Math.sin(G.clock * 2 + b.phase) * 12 * dt;
         if (b.y <= TOP + BUBBLE_R) { b.y = TOP + BUBBLE_R; b.state = "stuck"; }
         if (b.state === "rise" && solidTile(b.z, b.x, b.y - BUBBLE_R)) b.state = "stuck";
+      }
+      // trapped enemies escape after a while (re-enter play, enraged)
+      if (b.enemy) {
+        b.trapT -= dt;
+        if (b.trapT <= 0) {
+          const e = b.enemy;
+          e.dead = false;
+          e.x = b.x; e.y = b.y;
+          e.facing = Math.random() < 0.5 ? -1 : 1;
+          G.enemies.push(e);
+          b.enemy = null;
+          burst(b.x, b.y, "#ff5d75", 10, 140);
+          popBubble(b, 0);
+          continue;
+        }
       }
       // player contact pops
       if (p && !p.dead && Math.abs(p.x - b.x) < BUBBLE_R + p.hw && Math.abs(p.y - 4 - b.y) < BUBBLE_R + p.hh) {
@@ -380,7 +393,7 @@ function popBubble(b, emptyPts) {
   // chain: pull in neighboring non-flying bubbles in the same layer
   const chain = [b];
   for (const o of G.bubbles) {
-    if (o === b || o.dead || o.state === "fly" || o.z !== b.z) continue;
+    if (o === b || o.dead || o.state === "fly" || o.z !== b.z || o.type === "lightning") continue;
     const dx = o.x - b.x, dy = o.y - b.y;
     if (dx * dx + dy * dy < Math.pow(BUBBLE_R * 2 - 6, 2)) chain.push(o);
   }
@@ -404,7 +417,7 @@ function killEnemy(e, nth, x, y) {
   G.sfx.kill(nth + 1);
   burst(x, y, "#ff9ad5", 14, 180);
   // Water balloons release a flood when popped.
-  if (e.type === "balloon") releaseWater(x);
+  if (e.type === "balloon") releaseWater(x, y);
   // Drop a collectable food bonus.
   G.foods.push({
     x: x, y: y, vy: -90, rank: nth,
@@ -492,11 +505,17 @@ function groundEnemyUpdate(e, dt, speed) {
       e.y = TOP + r * TILE - e.hh;
       e.vy = 0;
       e.grounded = true;
-    } else e.grounded = false;
-  } else if (e.vy < 0 && rectSolid(0, e.x, e.y, e.hw, e.hh)) {
-    e.vy = 0;
+    } else {
+      e.grounded = rectSolid(0, e.x, e.y + 3, e.hw, e.hh);
+    }
+  } else if (e.vy < 0) {
+    if (rectSolid(0, e.x, e.y, e.hw, e.hh)) {
+      const r = Math.floor((e.y - e.hh + 2 - TOP) / TILE);
+      e.y = TOP + (r + 1) * TILE + e.hh;
+      e.vy = 0;
+    }
+    e.grounded = false;
   }
-  if (e.vy === 0) e.grounded = rectSolid(0, e.x, e.y + 2, e.hw, e.hh);
 
   // pit
   if (e.y - e.hh > 620) {
@@ -695,9 +714,9 @@ function updateBottles(dt) {
 }
 
 /* ---------------------------------------------------------------- water -- */
-function releaseWater(x) {
+function releaseWater(x, y) {
   G.sfx.water();
-  G.waters.push({ kind: "column", x: x, bottom: TOP + 4, row: -1, r: 0, cx: x, life: 6, dead: false });
+  G.waters.push({ kind: "column", x: x, bottom: Math.max(TOP + 4, y), row: -1, r: 0, cx: x, life: 6, dead: false });
 }
 
 function updateWaters(dt) {
@@ -707,8 +726,9 @@ function updateWaters(dt) {
       // fall until hitting the floor
       w.bottom += 520 * dt;
       const c = Math.floor(w.x / TILE);
-      let floorY = 588;
-      for (let r = 0; r < ROWS; r++) {
+      let floorY = 596;
+      const r0 = Math.max(0, Math.floor((w.bottom - TOP) / TILE));
+      for (let r = r0; r < ROWS; r++) {
         if (G.front[r][c] === 1) { floorY = TOP + r * TILE; break; }
       }
       if (w.bottom >= floorY) {
@@ -794,9 +814,7 @@ function updateFoods(dt) {
       const r = Math.floor((ny + 8 - TOP) / TILE);
       f.y = TOP + r * TILE - 8;
       f.vy = 0;
-    } else {
-      f.y = ny;
-    }
+    } else f.y = ny;
     if (p && !p.dead && Math.abs(p.x - f.x) < p.hw + 8 && Math.abs(p.y - f.y) < p.hh + 8) {
       addScore(FOOD_VALS[f.rank], f.x, f.y - 10);
       G.sfx.item();
@@ -836,9 +854,9 @@ function updatePowers(dt) {
   for (const pw of G.powers) {
     pw.life -= dt;
     if (pw.life <= 0) { pw.dead = true; continue; }
-    if (pw.vy > 0 || pw.y < 560) {
+    if (pw.vy > 0) {
       const ny = pw.y + pw.vy * dt;
-      if (pw.vy > 0 && solidTile(0, pw.x, ny + 10)) {
+      if (solidTile(0, pw.x, ny + 10)) {
         const r = Math.floor((ny + 10 - TOP) / TILE);
         pw.y = TOP + r * TILE - 10;
         pw.vy = 0;
@@ -890,6 +908,7 @@ function updateTimers(dt) {
 
 /* ------------------------------------------------------------ game flow -- */
 function checkLevelClear() {
+  if (G.player && G.player.dead) return;
   if (G.spawnQueue.length > 0 || G.enemies.length > 0) return;
   // also require no bubbles still holding enemies
   if (G.bubbles.some((b) => b.enemy)) return;
