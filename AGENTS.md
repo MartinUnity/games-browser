@@ -10,6 +10,9 @@ README.md       # Repo overview
 game1/          # Neon Breaker (arcade brick breaker)
 game2/          # Starfall (vertical space shooter)
 game3/          # Grim Delve (top-down dungeon crawler)
+game4/          # Bastion (circuit-board tower defense)
+game5/          # Bubble Caverns (bubble-spitting dino platformer)
+game6/          # Void Surge (neon twin-stick survival shooter)
 gameN/          # New games go here as the next free number
 ```
 
@@ -82,3 +85,44 @@ globals.
 
 - Syntax-check JS with `node --check <file>` after edits.
 - No test suite exists; verify by opening `gameN/index.html` in a browser.
+
+## Lessons & notes (from game6)
+
+### Common pitfalls
+
+- **`continue`/`return` in nested blocks**: A `continue` or `return` inside an `if` that is not inside a loop will exit the whole function. When the boss spawn animation code was inside `if (G.boss) { ... if (spawnScale > 1) continue; }`, the `continue` was outside any loop. Fix: wrap the non-spawning code in `if (spawnScale <= 1) { ... }` instead.
+- **Writing large files**: `game.js` was 900+ lines. Writing it in one `write()` call fails with unterminated-string JSON errors. Always write in small chunks: `write()` for the first part, then `bash` heredocs (`cat >> file << 'EOF'`) or `edit()` calls for the rest.
+- **Special characters in heredocs**: When using bash heredocs, backticks, `$`, and `\n` inside JS template literals get interpreted by bash. Always quote the heredoc delimiter: `<< 'EOF'` (single-quoted) prevents expansion.
+- **Consume bullets AFTER the death check**: In bullet-vs-enemy and bullet-vs-boss collisions, `pierce--` + splice/`break`/`continue` must come *after* the `if (hp <= 0)` branch. If the bullet is consumed first, plain (pierce 0) bullets can never kill anything — enemies become negative-HP "zombies" that flash white on every hit but never die (looks like regenerating HP).
+- **Overlay divs must be positioned**: Every full-stage overlay needs `class="screen"` (or explicit `position: absolute; inset: 0;`). A missing class leaves the div in normal flow below the canvas, where `#stage { overflow: hidden }` clips it entirely — the game state changes (e.g. to shop) but the UI never appears, looking like a frozen black screen with no console errors.
+
+### Architecture tips
+
+- **AudioContext must be user-initiated**: The autoplay policy requires the first `AudioContext.resume()` or `Audio()` play call to happen inside a user gesture (click/touch). Both `Audio.init()` and `Music.play()` call `ctx.resume()` — the first call in `firstGesture()` wired to a button click.
+- **Shop state transition**: When transitioning to shop mid-game, pause music with `Music.pause()`, then call the shop UI builder. When resuming, rebuild the UI (state is lost between pause/resume).
+- **Boss pattern cycling**: Boss patterns array with `patternIdx % patterns.length` keeps cycling. For the final boss, include all patterns for maximum chaos.
+- **Combo decay**: Use a timer-based combo that resets after N seconds of inactivity (3s works well). Display multiplier visually so the player knows when they're in a combo.
+
+### Genre-specific notes for twin-stick shooters
+
+- **Movement feel**: Clamp player speed and use direct WASD input (no momentum) for tight controls. Aim should always point toward cursor, not movement direction.
+- **Enemy variety**: Mix chasers, shooters, and special behaviors. Shooters should maintain distance. Bombers add urgency. Swarm types overwhelm.
+- **Boss design**: Give bosses 2–4 patterns that cycle every ~2–3 seconds. Add a "windup + charge" dash pattern for physical contact damage. Boss HP should scale with level.
+- **Power-up balance**: Instant-use power-ups (EMP, nuke) are stronger than timed ones (rapid, spread). Nuke should grant invincibility, not just destruction.
+- **Screen space**: 960x600 is fine for twin-stick. Enemies should spawn from edges, not corners. Keep spawn points 80–100px away from the player.
+- **Bullet density**: Limit total bullets on screen (~200) to avoid performance issues on low-end devices. Clean up off-screen bullets aggressively.
+
+### Game flow & state management
+
+- **High score entry**: Both game-over and victory screens can show a high-score input. Make `submitScore()` generic by looking up the input by multiple possible IDs instead of hardcoding one ID.
+- **Multiple screen variants**: For win/over screens, consider using the same form structure and IDs to avoid duplicating event listeners. Or use dynamic ID resolution.
+- **Shop → next-level transition**: After defeating a boss, transition to shop state, then the "Next Level" button should call `startLevel(G.level + 1)` directly. Don't rely on `openShop()` to chain the transition.
+- **Intro phase**: Always start a level in an `intro` state with a countdown timer. Generate wave definitions only when transitioning to `playing` state, not during `intro`.
+- **State cleanup**: Reset entity arrays (enemies, bullets, particles) when starting a new level. Don't reuse stale entities from the previous level.
+
+### Audio tips
+
+- **Music volume**: Set `HTMLAudioElement.volume` to ~0.4 so SFX (at 0.5 gain) don't get drowned out.
+- **SFXGain initialization**: The `sfxGain` is created lazily inside `Audio.init()`. Check for `Audio.sfxGain` before using it directly (e.g., in `setAllMuted`).
+
+
