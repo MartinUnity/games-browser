@@ -377,29 +377,41 @@ function tileColor(hue, kind, r) {
 
 function drawPlatforms(g, level, front, back) {
   const hue = level.hue;
-  // Back platforms first (dimmer, slightly inset).
+  // Back platforms first (dimmer, slightly inset, thin ledge).
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (back[r][c] !== 2) continue;
       const x = c * TILE, y = TOP + r * TILE;
-      g.fillStyle = `hsl(${hue}, 26%, 24%)`;
-      g.fillRect(x + 3, y + 6, TILE - 6, TILE - 8);
       g.fillStyle = `hsl(${hue}, 28%, 32%)`;
-      g.fillRect(x + 3, y + 6, TILE - 6, 5);
+      g.fillRect(x + 3, y + 2, TILE - 6, 4);        // top lip
+      g.fillStyle = `hsl(${hue}, 26%, 24%)`;
+      g.fillRect(x + 3, y + 6, TILE - 6, 8);        // body
+      g.fillRect(x + 7, y + 14, TILE - 14, 5);      // step
+      g.fillRect(x + 14, y + 19, 4, 5);             // root tip
     }
   }
-  // Front platforms with a top lip.
+  // Front platforms: grass lip on top, dirt body tapering into a root,
+  // so floating ledges read as cave shelves instead of solid slabs
+  // hanging in the air. (Collision stays the full tile; only the
+  // underside is cosmetic.)
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
       if (front[r][c] !== 1) continue;
       const x = c * TILE, y = TOP + r * TILE;
       const below = r + 1 < ROWS && front[r + 1][c] === 1;
+      const floor = r === ROWS - 1;
       g.fillStyle = tileColor(hue, 1, r);
-      g.fillRect(x, y, TILE, below ? TILE : Math.min(TILE, 600 - TOP - (r + 1) * TILE + 24));
+      if (below || floor) {
+        g.fillRect(x, y, TILE, TILE);               // floor / stacked mass
+      } else {
+        g.fillRect(x, y + 8, TILE, 8);              // body
+        g.fillRect(x + 6, y + 16, TILE - 12, 5);    // step
+        g.fillRect(x + 14, y + 21, 4, 6);           // root tip
+      }
       g.fillStyle = `hsl(${hue}, 50%, 62%)`;
-      g.fillRect(x, y, TILE, 6);
+      g.fillRect(x, y, TILE, 6);                    // grass lip
       g.fillStyle = `hsl(${hue}, 40%, 30%)`;
-      g.fillRect(x, y + 6, TILE, 2);
+      g.fillRect(x, y + 6, TILE, 2);                // shadow under lip
     }
   }
 }

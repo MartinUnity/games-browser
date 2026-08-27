@@ -22,7 +22,9 @@ No build step, no server. Just open `game5/index.html` in a browser
 ## Gameplay
 
 - **Trap & pop.** A bubble that touches a monster traps it. The bubble then
-  floats up — land on it, or jump up through it, to pop it and score.
+  floats up — land on it, or jump up through it, to pop it and score. A
+  bubble that sticks to a platform or reaches the top of the cave pops on
+  its own after a while, dropping the monster back where it was caught.
 - **Kiss.** A bubble fired at point-blank range traps *and* pops instantly.
   Great for fast monsters.
 - **Chain pops.** Popping a bubble also pops any bubble touching it. Kill

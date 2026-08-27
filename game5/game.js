@@ -316,6 +316,26 @@ function tryFireBubble() {
   }
 }
 
+// A trapped mob re-enters play where it was caught, so it can't pop
+// out mid-air (e.g. at the top of the cave) and wander as if the air
+// were a platform.
+function releaseTrapped(b) {
+  const e = b.enemy;
+  if (e) {
+    e.dead = false;
+    e.x = b.capX != null ? b.capX : b.x;
+    e.y = b.capY != null ? b.capY : b.y;
+    while (e.y > TOP + 16 && rectSolid(0, e.x, e.y, e.hw, e.hh)) e.y -= 8;
+    e.vx = 0; e.vy = 0;
+    e.grounded = false;
+    e.facing = Math.random() < 0.5 ? -1 : 1;
+    G.enemies.push(e);
+    b.enemy = null;
+    burst(e.x, e.y, "#ff5d75", 10, 140);
+  }
+  popBubble(b, 0);
+}
+
 function updateBubbles(dt) {
   const p = G.player;
   for (const b of G.bubbles) {
@@ -346,6 +366,7 @@ function updateBubbles(dt) {
       if (hit) {
         b.state = "rise";
         b.enemy = hit;
+        b.capX = hit.x; b.capY = hit.y; // where it was caught
         hit.dead = true;
         b.trapT = 8; // enemies escape if not popped in time
         continue;
@@ -360,23 +381,21 @@ function updateBubbles(dt) {
       if (b.state === "rise") {
         b.y -= BUBBLE_RISE * dt;
         b.x += Math.sin(G.clock * 2 + b.phase) * 12 * dt;
-        if (b.y <= TOP + BUBBLE_R) { b.y = TOP + BUBBLE_R; b.state = "stuck"; }
         if (b.state === "rise" && solidTile(b.z, b.x, b.y - BUBBLE_R)) b.state = "stuck";
+        if (b.y <= TOP + BUBBLE_R) {
+          // Reached the top of the cave. The player can't reach up
+          // there, so pop now and drop the mob back where it was caught
+          // instead of hanging out of reach.
+          b.y = TOP + BUBBLE_R;
+          releaseTrapped(b);
+          continue;
+        }
       }
-      // trapped enemies escape after a while (re-enter play, enraged)
+      // trapped enemies escape after a while (back where they were caught)
       if (b.enemy) {
         b.trapT -= dt;
         if (b.trapT <= 0) {
-          const e = b.enemy;
-          e.dead = false;
-          e.x = b.x; e.y = b.y;
-          e.vx = 0; e.vy = 0;
-          e.grounded = false;
-          e.facing = Math.random() < 0.5 ? -1 : 1;
-          G.enemies.push(e);
-          b.enemy = null;
-          burst(b.x, b.y, "#ff5d75", 10, 140);
-          popBubble(b, 0);
+          releaseTrapped(b);
           continue;
         }
       }
