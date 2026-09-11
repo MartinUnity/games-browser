@@ -41,7 +41,7 @@ Each `gameN/` directory is a fully self-contained game.
 |---|---|
 | `index.html` | Page shell, HUD + menu overlays, script tags |
 | `style.css` | Theme, responsive scaling of the stage |
-| `<data>.js` | Tuning constants / level or enemy definitions (e.g. `levels.js`, `stages.js`, `floors.js`) |
+| `<data>.js` | Tuning constants / level or enemy definitions (e.g. `levels.js`, `stages.js`, `floors.js`, `waves.js`) |
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (reads shared state, no game logic) |
 | `game.js` | State, update loop, AI, collisions, input, UI wiring |
