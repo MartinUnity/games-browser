@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game6/`), is
+is `game7/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -14,6 +14,7 @@ landing page).
 | **Bastion** | [`game4/`](game4/) | Circuit-board tower defense — 4 tower types, 12 waves, 2 bosses |
 | **Bubble Caverns** | [`game5/`](game5/) | Bubble-spitting dino platformer — 10 caves, monster traps, chain pops |
 | **Void Surge** | [`game6/`](game6/) | Neon twin-stick survival shooter — 10 levels, 10 bosses, gem shop |
+| **Neon Viper** | [`game7/`](game7/) | Neon grid snake — 9 circuits, hunter AI, power-ups, den shop, boss |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. See [`AGENTS.md`](AGENTS.md) for the conventions used in this repo.
