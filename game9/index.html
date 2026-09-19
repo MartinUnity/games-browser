@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rift Runner</title>
+  <meta name="description" content="Neon canyon flyer — six rift sectors, thrust and fuel, a blaster, upgrades, the Rift Warden." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div><span class="label">SCORE</span><br><span class="val" id="score">0</span></div>
+        <div><span class="label">BEST</span><br><span class="val" id="best">0</span></div>
+        <div id="combo">x1</div>
+      </div>
+      <div class="hud-mid">
+        <div id="sector-display">SECTOR 1</div>
+        <div id="goal">GATE 0%</div>
+        <div id="fuel-wrap"><span class="label">FUEL</span><div id="fuel-track"><div id="fuel-bar"></div></div><span id="fuel-low">LOW</span></div>
+      </div>
+      <div class="hud-right">
+        <div><span class="label">RELICS</span> <span class="val" id="relics">0</span></div>
+        <div id="shields"></div>
+        <div id="lives"></div>
+      </div>
+    </div>
+
+    <!-- Boss bar -->
+    <div id="boss-bar">
+      <div id="boss-name">THE RIFT WARDEN</div>
+      <div id="boss-hp-container"><div id="boss-hp-bar"></div></div>
+    </div>
+
+    <button id="mute-btn" title="Mute (M)">MUTE</button>
+
+    <!-- Screens -->
+    <div id="menu" class="screen" style="display:flex;">
+      <h1>RIFT RUNNER</h1>
+      <h2>Neon Canyon Flyer</h2>
+      <p>Skim six plasma canyons. Hold thrust to fight gravity, burn fuel, blast drones and crystals, grab relics, and bring down the Rift Warden.</p>
+      <p class="controls">Hold Up / W / Space &nbsp;|&nbsp; Touch: hold to thrust &nbsp;|&nbsp; Auto-blaster</p>
+      <p class="controls">P / Esc — Pause &nbsp;|&nbsp; M — Mute</p>
+      <button class="btn" id="start-btn">START</button>
+      <div class="score-list" id="menu-highscores"></div>
+    </div>
+
+    <div id="level-overlay" class="screen">
+      <h1 id="sector-num">SECTOR 1</h1>
+      <h2 id="sector-name"></h2>
+      <h3 id="sector-goal"></h3>
+    </div>
+
+    <div id="pause-overlay" class="screen">
+      <h2>PAUSED</h2>
+      <button class="btn" id="resume-btn">RESUME</button>
+      <button class="btn pink" id="menu-btn">MENU</button>
+    </div>
+
+    <div id="clear-overlay" class="screen">
+      <h2 style="color: var(--green);">SECTOR CLEAR</h2>
+      <p id="clear-bonus"></p>
+    </div>
+
+    <div id="over" class="screen">
+      <h1 style="color: var(--pink);">SHIP DOWN</h1>
+      <p>Score: <strong id="final-score">0</strong></p>
+      <form id="score-entry" class="score-entry">
+        <input type="text" id="score-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="score-list"></div>
+      <button class="btn" id="over-retry">RETRY</button>
+      <button class="btn pink" id="menu-btn-over">MENU</button>
+    </div>
+
+    <div id="win" class="screen">
+      <h1 style="color: var(--green);">RIFT SEALED</h1>
+      <p>The Warden is destroyed. The canyons are yours.</p>
+      <p>Score: <strong id="win-final-score">0</strong></p>
+      <p id="win-bonus"></p>
+      <form id="win-entry" class="score-entry">
+        <input type="text" id="win-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="win-score-list"></div>
+      <button class="btn" id="win-retry">FLY AGAIN</button>
+      <button class="btn pink" id="menu-btn-win">MENU</button>
+    </div>
+
+    <!-- Shop -->
+    <div id="shop-overlay" class="screen">
+      <h2>THE HANGAR</h2>
+      <p>Relics: <span id="relics-display">0</span></p>
+      <div id="shop-items"></div>
+      <button id="continue-btn">NEXT SECTOR</button>
+    </div>
+  </div>
+
+  <script src="sectors.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
