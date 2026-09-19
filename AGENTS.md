@@ -13,6 +13,8 @@ game3/          # Grim Delve (top-down dungeon crawler)
 game4/          # Bastion (circuit-board tower defense)
 game5/          # Bubble Caverns (bubble-spitting dino platformer)
 game6/          # Void Surge (neon twin-stick survival shooter)
+game7/          # Neon Viper (neon grid snake)
+game8/          # Frostfall (neon gravity ice-shooter)
 gameN/          # New games go here as the next free number
 ```
 

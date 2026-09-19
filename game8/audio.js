@@ -1,0 +1,130 @@
+// Frostfall — music, synthesized SFX, highscores
+
+const Music = (() => {
+  let tracks = {};
+  let current = null;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function load(name, src) {
+    const el = new window.Audio(src);
+    el.loop = true;
+    el.volume = 0.4;
+    tracks[name] = el;
+    return el;
+  }
+
+  load("menu", "audio/menu.mp3");
+  load("play", "audio/dungeon.mp3");
+  load("boss", "audio/boss.mp3");
+
+  return {
+    play(name) {
+      if (ctx.state === "suspended") ctx.resume();
+      if (current && current !== name) { tracks[current].pause(); }
+      if (current === name) { tracks[current].pause(); current = null; return; }
+      current = name;
+      const el = tracks[name];
+      if (el) { el.currentTime = 0; el.play().catch(() => {}); }
+    },
+    pause() { if (current) tracks[current].pause(); current = null; },
+    stop() { if (current) tracks[current].pause(); current = null; },
+    setMuted(m) { Object.values(tracks).forEach(t => t.volume = m ? 0 : 0.4); },
+    init() { if (ctx.state === "suspended") ctx.resume(); },
+  };
+})();
+
+const Audio = (() => {
+  let actx = null, masterGain = null, sfxGain = null, noiseBuf = null;
+
+  function init() {
+    if (actx) return;
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = actx.createGain();
+    masterGain.connect(actx.destination);
+    sfxGain = actx.createGain();
+    sfxGain.gain.value = 0.5;
+    sfxGain.connect(masterGain);
+    const len = actx.sampleRate * 1.0;
+    noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  function tone({ freq = 440, end = null, type = "square", dur = 0.12, vol = 0.25, delay = 0, detune = 0 }) {
+    if (!actx) return;
+    const t = actx.currentTime + delay;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    if (end !== null) o.frequency.linearRampToValueAtTime(end, t + dur);
+    o.detune.value = detune;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g);
+    g.connect(sfxGain);
+    o.start(t);
+    o.stop(t + dur + 0.01);
+  }
+
+  function noise({ dur = 0.12, vol = 0.3, filter = 800, q = 1, delay = 0 }) {
+    if (!actx) return;
+    const t = actx.currentTime + delay;
+    const s = actx.createBufferSource();
+    s.buffer = noiseBuf;
+    const f = actx.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = filter;
+    f.Q.value = q;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(f);
+    f.connect(g);
+    g.connect(sfxGain);
+    s.start(t);
+    s.stop(t + dur + 0.01);
+  }
+
+  return {
+    init,
+    setMuted(m) { if (sfxGain) sfxGain.gain.value = m ? 0 : 0.5; },
+    sfx: {
+      shot() { tone({ freq: 300, end: 900, type: "sine", dur: 0.12, vol: 0.2 }); noise({ dur: 0.05, vol: 0.1, filter: 3000 }); },
+      bounce() { tone({ freq: 180, end: 260, type: "sine", dur: 0.05, vol: 0.12 }); },
+      hit() { tone({ freq: 500, end: 700, type: "square", dur: 0.05, vol: 0.14 }); },
+      brk(combo = 1) { tone({ freq: 620 + combo * 60, end: 900 + combo * 60, type: "square", dur: 0.08, vol: 0.16 }); noise({ dur: 0.1, vol: 0.18, filter: 2600, q: 1.5 }); },
+      ember() { noise({ dur: 0.3, vol: 0.3, filter: 500, q: 0.8 }); tone({ freq: 200, end: 80, type: "sawtooth", dur: 0.28, vol: 0.2 }); },
+      powerup() { noise({ dur: 0.2, vol: 0.18, filter: 4000, q: 2 }); tone({ freq: 440, end: 1760, type: "sine", dur: 0.15, vol: 0.15 }); },
+      net() { tone({ freq: 200, end: 400, type: "sine", dur: 0.1, vol: 0.2 }); noise({ dur: 0.06, vol: 0.12, filter: 1200 }); },
+      fail() { tone({ freq: 400, end: 90, type: "sawtooth", dur: 0.4, vol: 0.22 }); },
+      warn() { tone({ freq: 880, type: "square", dur: 0.07, vol: 0.12 }); },
+      bossHit() { tone({ freq: 220, end: 110, type: "sawtooth", dur: 0.15, vol: 0.25 }); noise({ dur: 0.12, vol: 0.2, filter: 1500 }); },
+      bossDie() { noise({ dur: 0.9, vol: 0.5, filter: 300, q: 1 }); tone({ freq: 150, end: 25, type: "sawtooth", dur: 0.8, vol: 0.3 }); },
+      levelClear() { tone({ freq: 440, end: null, type: "sine", dur: 0.15, vol: 0.2 }); tone({ freq: 554, end: null, type: "sine", dur: 0.15, vol: 0.2, delay: 0.12 }); tone({ freq: 659, end: null, type: "sine", dur: 0.15, vol: 0.2, delay: 0.24 }); tone({ freq: 880, end: null, type: "sine", dur: 0.35, vol: 0.24, delay: 0.36 }); },
+      over() { tone({ freq: 400, end: 200, type: "square", dur: 0.4, vol: 0.2 }); tone({ freq: 300, end: 150, type: "square", dur: 0.5, vol: 0.2, delay: 0.3 }); },
+      win() { tone({ freq: 523, end: null, type: "sine", dur: 0.15, vol: 0.2 }); tone({ freq: 659, end: null, type: "sine", dur: 0.15, vol: 0.2, delay: 0.15 }); tone({ freq: 784, end: null, type: "sine", dur: 0.15, vol: 0.2, delay: 0.3 }); tone({ freq: 1047, end: null, type: "sine", dur: 0.5, vol: 0.25, delay: 0.45 }); },
+      buy() { tone({ freq: 500, end: 900, type: "sine", dur: 0.1, vol: 0.15 }); },
+      deny() { tone({ freq: 200, end: 150, type: "square", dur: 0.08, vol: 0.15 }); },
+      click() { tone({ freq: 700, type: "sine", dur: 0.03, vol: 0.1 }); },
+    },
+  };
+})();
+
+const HighScores = {
+  KEY: "frostfall-highscores-v1", MAX: 10,
+  load() {
+    try { return JSON.parse(localStorage.getItem(this.KEY)) || []; }
+    catch { return []; }
+  },
+  save(list) { localStorage.setItem(this.KEY, JSON.stringify(list.slice(0, this.MAX))); },
+  qualifies(score) { const list = this.load(); return list.length < this.MAX || score > (list[this.MAX - 1] || 0).score; },
+  add(name, score) {
+    const list = this.load();
+    list.push({ name, score, date: Date.now() });
+    list.sort((a, b) => b.score - a.score);
+    this.save(list);
+  },
+};
+
+function setAllMuted(m) { Music.setMuted(m); Audio.setMuted(m); }

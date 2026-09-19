@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frostfall</title>
+  <meta name="description" content="Neon ice shooter — launch gravity balls to shatter crystal caverns across nine frozen depths. Face the Glacial Core." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div><span class="label">SCORE</span><br><span class="val" id="score">0</span></div>
+        <div><span class="label">BEST</span><br><span class="val" id="best">0</span></div>
+        <div id="combo">x1</div>
+      </div>
+      <div class="hud-mid">
+        <div id="level-display">LVL 1</div>
+        <div id="goal">CRYSTALS 0/0</div>
+        <div id="buffs"></div>
+      </div>
+      <div class="hud-right">
+        <div><span class="label">BALLS</span><br><span id="balls"></span></div>
+        <div><span class="label">NETS</span><br><span id="nets">0</span></div>
+        <div><span class="label">LIVES</span><br><span id="lives"></span></div>
+      </div>
+    </div>
+
+    <!-- Boss bar -->
+    <div id="boss-bar">
+      <div id="boss-name"></div>
+      <div id="boss-hp-container"><div id="boss-hp-bar"></div></div>
+    </div>
+
+    <button id="mute-btn" title="Mute (M)">MUTE</button>
+
+    <!-- Screens -->
+    <div id="menu" class="screen" style="display:flex;">
+      <h1>FROSTFALL</h1>
+      <h2>Neon Ice Shooter</h2>
+      <p>Nine frozen caverns. Launch gravity-arc balls to shatter the crystals before your supply runs dry. Chain combos, snag power-ups, and crack the Glacial Core.</p>
+      <p class="controls">Mouse / Drag — Aim &nbsp;|&nbsp; Space / Click — Fire &nbsp;|&nbsp; &larr; &rarr; — Nudge aim</p>
+      <p class="controls">P / Esc — Pause &nbsp;|&nbsp; M — Mute</p>
+      <button class="btn" id="start-btn">START</button>
+      <div class="score-list" id="menu-highscores"></div>
+    </div>
+
+    <div id="level-overlay" class="screen">
+      <h1 id="level-num">CAVERN 1</h1>
+      <h2 id="level-name"></h2>
+      <h3 id="level-goal"></h3>
+    </div>
+
+    <div id="fail-overlay" class="screen">
+      <h2 style="color: var(--red);">CAVERN BREACHED</h2>
+      <p>You ran out of balls. The crystals remain.</p>
+      <p id="fail-lives"></p>
+    </div>
+
+    <div id="pause-overlay" class="screen">
+      <h2>PAUSED</h2>
+      <button class="btn" id="resume-btn">RESUME</button>
+      <button class="btn pink" id="menu-btn">MENU</button>
+    </div>
+
+    <div id="clear-overlay" class="screen">
+      <h2 style="color: var(--green);">CAVERN CLEAR</h2>
+      <p id="clear-bonus"></p>
+    </div>
+
+    <div id="over" class="screen">
+      <h1 style="color: var(--pink);">GAME OVER</h1>
+      <p>Score: <strong id="final-score">0</strong></p>
+      <form id="score-entry" class="score-entry">
+        <input type="text" id="score-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="score-list"></div>
+      <button class="btn" id="over-retry">RETRY</button>
+      <button class="btn pink" id="menu-btn-over">MENU</button>
+    </div>
+
+    <div id="win" class="screen">
+      <h1 style="color: var(--green);">THE CORE IS SHATTERED</h1>
+      <p>The Glacial Core crumbles. The caverns fall silent.</p>
+      <p>Score: <strong id="win-final-score">0</strong></p>
+      <p id="win-bonus"></p>
+      <form id="win-entry" class="score-entry">
+        <input type="text" id="win-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="win-score-list"></div>
+      <button class="btn" id="win-retry">PLAY AGAIN</button>
+      <button class="btn pink" id="menu-btn-win">MENU</button>
+    </div>
+
+    <!-- Shop -->
+    <div id="shop-overlay" class="screen">
+      <h2>THE FORGE</h2>
+      <p>Shards: <span id="frag-display">0</span></p>
+      <div id="shop-items"></div>
+      <button id="continue-btn">NEXT CAVERN</button>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
