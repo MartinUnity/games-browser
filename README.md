@@ -18,6 +18,7 @@ landing page).
 | **Frostfall** | [`game8/`](game8/) | Neon gravity ice-shooter — 9 caverns, crystal physics, power-ups, Glacial Core boss |
 | **Rift Runner** | [`game9/`](game9/) | Neon canyon flyer — 6 sectors, thrust and fuel, drones, upgrades, Rift Warden boss |
 | **Neon Drift** | [`game10/`](game10/) | Thrust-and-fire Asteroids — 10 waves of splitting rocks, power-ups, 2 titans |
+| **Hollow Pulse** | [`game11/`](game11/) | Neon bullet-hell dodging — 8 spell cards, graze scoring, bombs |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. See [`AGENTS.md`](AGENTS.md) for the conventions used in this repo.

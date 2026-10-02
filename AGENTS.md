@@ -2,6 +2,9 @@
 
 Conventions for working in this repository.
 
+# Sub-agents
+IMPORTANT: For any deep exploration, broad code searching, or unit test generation, do not execute the bash/file commands directly in this chat. Spawn a subagent to handle the task and report back only the final findings.
+
 ## Repo layout
 
 ```
