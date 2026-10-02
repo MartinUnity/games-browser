@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hollow Pulse</title>
+  <meta name="description" content="Hollow Pulse — a neon bullet-hell dodge game: eight spell cards, graze scoring, bombs." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div><span class="label">SCORE</span><br><span class="val" id="score">0</span></div>
+        <div><span class="label">BEST</span><br><span class="val" id="best">0</span></div>
+        <div id="lives"></div>
+      </div>
+      <div class="hud-mid">
+        <div id="card-name">FIRST CONTACT</div>
+        <div id="card-timer-container"><div id="card-timer-bar"></div></div>
+        <div id="grazes">GRAZE 0</div>
+      </div>
+      <div class="hud-right">
+        <div><span class="label">Bombs</span> <span class="val" id="bombs">0</span></div>
+      </div>
+    </div>
+
+    <button id="mute-btn" title="Mute (M)">MUTE</button>
+
+    <!-- Screens -->
+    <div id="menu" class="screen" style="display:flex;">
+      <h1 class="title">HOLLOW PULSE</h1>
+      <p class="blurb">Dodge eight spell cards. Graze bullets for points. B = bomb. P = pause.</p>
+      <button class="btn" id="start-btn">START</button>
+      <div class="score-list" id="menu-highscores"></div>
+    </div>
+
+    <div id="intro-overlay" class="screen">
+      <div id="intro-text"></div>
+    </div>
+
+    <div id="pause-overlay" class="screen">
+      <p>PAUSED</p>
+      <button class="btn" id="resume-btn">RESUME</button>
+      <button class="btn pink" id="menu-btn">MENU</button>
+    </div>
+
+    <div id="over" class="screen">
+      <p>Score: <strong id="final-score">0</strong></p>
+      <form id="score-entry" class="score-entry">
+        <input type="text" id="score-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="score-list"></div>
+      <button class="btn" id="over-retry">RETRY</button>
+      <button class="btn pink" id="menu-btn-over">MENU</button>
+    </div>
+
+    <div id="win" class="screen">
+      <p>All cards captured. Score: <strong id="win-final-score">0</strong></p>
+      <form id="win-entry" class="score-entry">
+        <input type="text" id="win-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="win-score-list"></div>
+      <button class="btn" id="win-retry">REPLAY</button>
+      <button class="btn pink" id="win-menu-btn">MENU</button>
+    </div>
+  </div>
+
+  <script src="spells.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
