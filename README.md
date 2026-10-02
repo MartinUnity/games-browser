@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game9/`), is
+is `game10/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -17,6 +17,7 @@ landing page).
 | **Neon Viper** | [`game7/`](game7/) | Neon grid snake — 9 circuits, hunter AI, power-ups, den shop, boss |
 | **Frostfall** | [`game8/`](game8/) | Neon gravity ice-shooter — 9 caverns, crystal physics, power-ups, Glacial Core boss |
 | **Rift Runner** | [`game9/`](game9/) | Neon canyon flyer — 6 sectors, thrust and fuel, drones, upgrades, Rift Warden boss |
+| **Neon Drift** | [`game10/`](game10/) | Thrust-and-fire Asteroids — 10 waves of splitting rocks, power-ups, 2 titans |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. See [`AGENTS.md`](AGENTS.md) for the conventions used in this repo.
