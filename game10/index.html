@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Drift</title>
+  <meta name="description" content="Neon Drift — a thrust-and-fire Asteroids game with splitting rocks, power-ups, and two bosses." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div><span class="label">SCORE</span><br><span class="val" id="score">0</span></div>
+        <div><span class="label">BEST</span><br><span class="val" id="best">0</span></div>
+        <div id="lives"></div>
+      </div>
+      <div class="hud-mid">
+        <div id="wave">WAVE 1</div>
+        <div id="buffs"></div>
+      </div>
+      <div class="hud-right">
+        <div><span class="label">Bombs</span> <span class="val" id="bombs">0</span></div>
+        <div id="shields"></div>
+      </div>
+    </div>
+
+    <!-- Boss bar -->
+    <div id="boss-bar">
+      <div id="boss-name"></div>
+      <div id="boss-hp-container"><div id="boss-hp-bar"></div></div>
+    </div>
+
+    <button id="mute-btn" title="Mute (M)">MUTE</button>
+
+    <!-- Screens -->
+    <div id="menu" class="screen" style="display:flex;">
+      <h1>NEON DRIFT</h1>
+      <h2>Thrust &amp; Fire</h2>
+      <p>Drift through ten waves of neon asteroids. Split the big rocks, dodge the fragments, and survive the two titans.</p>
+      <p class="controls">Arrows / WASD — Steer, thrust &amp; brake &nbsp;|&nbsp; Space — Fire</p>
+      <p class="controls">B — Bomb &nbsp;|&nbsp; P / Esc — Pause &nbsp;|&nbsp; M — Mute</p>
+      <button class="btn" id="start-btn">START</button>
+      <div class="score-list" id="menu-highscores"></div>
+    </div>
+
+    <div id="wave-overlay" class="screen">
+      <h1 id="wave-num">WAVE 1</h1>
+      <h2 id="wave-name"></h2>
+      <h3 id="wave-sub"></h3>
+    </div>
+
+    <div id="pause-overlay" class="screen">
+      <h2>PAUSED</h2>
+      <button class="btn" id="resume-btn">RESUME</button>
+      <button class="btn pink" id="menu-btn">MENU</button>
+    </div>
+
+    <div id="clear-overlay" class="screen">
+      <h2 style="color: var(--green);">WAVE CLEAR</h2>
+      <p id="clear-bonus"></p>
+    </div>
+
+    <div id="over" class="screen">
+      <h1 style="color: var(--pink);">GAME OVER</h1>
+      <p>Score: <strong id="final-score">0</strong></p>
+      <form id="score-entry" class="score-entry">
+        <input type="text" id="score-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="score-list"></div>
+      <button class="btn" id="over-retry">RETRY</button>
+      <button class="btn pink" id="menu-btn-over">MENU</button>
+    </div>
+
+    <div id="win" class="screen">
+      <h1 style="color: var(--green);">VICTORY!</h1>
+      <p>Both titans have fallen. The belt is yours.</p>
+      <p>Score: <strong id="win-final-score">0</strong></p>
+      <p id="win-bonus"></p>
+      <form id="win-entry" class="score-entry">
+        <input type="text" id="win-entry-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="win-score-list"></div>
+      <button class="btn" id="win-retry">PLAY AGAIN</button>
+      <button class="btn pink" id="menu-btn-win">MENU</button>
+    </div>
+  </div>
+
+  <script src="waves.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
