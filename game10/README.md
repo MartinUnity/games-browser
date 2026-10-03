@@ -91,9 +91,9 @@ Each boss is a giant purple rock with a large HP pool shown in the boss bar. Kee
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (starfield, rocks, ship, bullets, particles) |
 | `game.js` | Game state, update loop, collisions, power-ups, input, boot |
-| `audio/menu.mp3` | CC0 menu music |
-| `audio/dungeon.mp3` | CC0 gameplay music |
-| `audio/boss.mp3` | CC0 boss music |
+| `../assets/audio/menu.mp3` | CC0 menu music (shared) |
+| `../assets/audio/dungeon.mp3` | CC0 gameplay music (shared) |
+| `../assets/audio/boss.mp3` | CC0 boss music (shared) |
 
 ## Credits
 

@@ -12,9 +12,9 @@ const Music = (() => {
     tracks[name] = el;
     return el;
   }
-  load("menu", "audio/menu.mp3");
-  load("play", "audio/dungeon.mp3");
-  load("boss", "audio/boss.mp3");
+  load("menu", "../assets/audio/menu.mp3");
+  load("play", "../assets/audio/dungeon.mp3");
+  load("boss", "../assets/audio/boss.mp3");
 
   return {
     play(name) {
