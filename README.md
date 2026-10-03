@@ -21,4 +21,5 @@ landing page).
 | **Hollow Pulse** | [`game11/`](game11/) | Neon bullet-hell dodging — 8 spell cards, graze scoring, bombs |
 
 Each game folder contains its own `README.md` with controls, gameplay and
-credits. See [`AGENTS.md`](AGENTS.md) for the conventions used in this repo.
+credits. Games that share music tracks reference them from the top-level
+`assets/audio/` folder. See [`AGENTS.md`](AGENTS.md) for the conventions used in this repo.

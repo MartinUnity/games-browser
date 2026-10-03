@@ -65,9 +65,9 @@ You have **3 lives** (a hit costs one, bullets clear on death) and **3 bombs**. 
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (starfield, boss, bullets, player) |
 | `game.js` | State machine, emitters, collisions, input, boot |
-| `audio/menu.mp3` | CC0 menu music |
-| `audio/hunt.mp3` | CC0 gameplay music |
-| `audio/boss.mp3` | CC0 boss music |
+| `../assets/audio/menu.mp3` | CC0 menu music (shared) |
+| `../assets/audio/dungeon.mp3` | CC0 gameplay music (shared) |
+| `../assets/audio/boss.mp3` | CC0 boss music (shared) |
 
 ## Credits
 

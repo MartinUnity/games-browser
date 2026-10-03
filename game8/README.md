@@ -116,9 +116,9 @@ Upgrades persist for the whole run:
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (snow, walls, launcher, crystals, balls, particles) |
 | `game.js` | Game state, update loop, ball physics, collisions, shop, input, boot |
-| `audio/menu.mp3` | CC0 menu music |
-| `audio/dungeon.mp3` | CC0 gameplay music |
-| `audio/boss.mp3` | CC0 boss music |
+| `../assets/audio/menu.mp3` | CC0 menu music (shared) |
+| `../assets/audio/dungeon.mp3` | CC0 gameplay music (shared) |
+| `../assets/audio/boss.mp3` | CC0 boss music (shared) |
 
 ## Credits
 

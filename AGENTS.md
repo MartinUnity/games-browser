@@ -8,6 +8,7 @@ Conventions for working in this repository.
 index.html      # Landing page — one card per game, links to gameN/index.html
 README.md       # Repo overview
 gameN/          # Self-contained games (see table below)
+assets/audio/   # Shared CC0 MP3 tracks (menu, dungeon, boss)
 _deploy/        # Deploy config yaml
 sync-to-pv.sh   # rsync-to-deployment script
 ```
@@ -33,10 +34,15 @@ New games go here as the next free number.
 - **Vanilla JS only.** No frameworks, npm, build step, or bundler.
 - **Must run from `file://`** — no fetch() of local files, no ES modules
   (plain `<script src>` tags), no CORS-dependent features.
-- No external assets except the `audio/` MP3s inside the game directory.
-  Music must be CC0 (OpenGameArt / Liberated Pixel Cup archive), credited
-  in the game's README. SFX are synthesized live (exception: game1 has
-  fully procedural music, no MP3s).
+- No external assets except MP3s in `audio/` inside the game directory, or
+  the shared `assets/audio/` at the repo root (referenced as `../assets/audio/…`
+  — works both from `file://` and over HTTP). Shared tracks currently:
+  `menu.mp3`, `dungeon.mp3`, `boss.mp3` (used by games 3, 7, 8, 9, 10, 11;
+  game11 uses `dungeon.mp3` for its gameplay loop). Music must be CC0
+  (OpenGameArt / Liberated Pixel Cup archive), credited in the game's README.
+  SFX are synthesized live (exception: game1 has fully procedural music, no MP3s).
+- Prefer the shared `assets/audio/` for tracks that already exist there before
+  adding a per-game copy.
 - `localStorage` is fine (used for highscores).
 
 ## Per-game file layout
@@ -49,7 +55,7 @@ New games go here as the next free number.
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (reads shared state, no game logic) |
 | `game.js` | State, update loop, AI, collisions, input, UI wiring |
-| `audio/` | CC0 MP3 tracks |
+| `audio/` | Game-specific CC0 MP3 tracks (shared tracks live in `assets/audio/` at repo root instead) |
 | `README.md` | How to run, controls, gameplay, features, file table, credits |
 
 Script load order in `index.html` is always:

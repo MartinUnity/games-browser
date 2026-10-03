@@ -1,7 +1,7 @@
 /* ============================================================================
  * GRIM DELVE — audio engine + highscores.
  * Music: CC0 dungeon loops from the Liberated Pixel Cup archive
- *        (lpc.opengameart.org), stored as MP3 in audio/.
+ *        (lpc.opengameart.org), stored as MP3 in the shared ../assets/audio/.
  * SFX:   synthesized live with the Web Audio API — no asset files.
  * ==========================================================================*/
 "use strict";
@@ -32,7 +32,7 @@ const Music = {
     this.ensure();
     if (this.current === name && !this.loopEl.paused) return;
     this.current = name;
-    this.loopEl.src = "audio/" + name + ".mp3";
+    this.loopEl.src = "../assets/audio/" + name + ".mp3";
     const p = this.loopEl.play();
     if (p && p.catch) p.catch(() => { /* autoplay blocked until first gesture */ });
   },

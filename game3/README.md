@@ -92,7 +92,7 @@ four. Destroy the 10th boss to win.
 | `audio.js` | Music player, procedural SFX, highscore storage |
 | `render.js` | Canvas rendering (dungeon, torches, combatants, particles) |
 | `game.js` | Game state, wave director, boss AI, collisions, shop, input |
-| `audio/` | CC0 dungeon tracks (MP3) |
+| `../assets/audio/` | CC0 dungeon tracks (MP3, shared) |
 
 ## Credits
 

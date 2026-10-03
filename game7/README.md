@@ -109,9 +109,9 @@ Earn **orbs** (currency) for clearing circuits and spend them between levels:
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (grid, orbs, snakes, particles) |
 | `game.js` | Game state, update loop, enemy AI (BFS), collisions, shop, input, boot |
-| `audio/menu.mp3` | CC0 menu music |
-| `audio/dungeon.mp3` | CC0 gameplay music |
-| `audio/boss.mp3` | CC0 boss music |
+| `../assets/audio/menu.mp3` | CC0 menu music (shared) |
+| `../assets/audio/dungeon.mp3` | CC0 gameplay music (shared) |
+| `../assets/audio/boss.mp3` | CC0 boss music (shared) |
 
 ## Credits
 

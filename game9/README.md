@@ -52,7 +52,7 @@ The blaster fires automatically toward the canyon ahead.
 | `audio.js` | Music playback, Web Audio SFX, high score storage |
 | `render.js` | All canvas drawing |
 | `game.js` | State, physics, collisions, drones, boss, shop, input, UI wiring |
-| `audio/` | CC0 MP3 tracks |
+| `../assets/audio/` | CC0 MP3 tracks (shared) |
 
 ## Audio credits
 
