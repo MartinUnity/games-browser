@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game14/`), is
+is `game15/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -22,6 +22,7 @@ landing page).
 | **Trajectory Strike** | [`game12/`](game12/) | Artillery-style shooter — aim, shoot, and let gravity do the rest |
 | **Neon Tether** | [`game13/`](game13/) | Gravity-swing tether platformer — hook pegs, swing across lava, reach the flag |
 | **Neon Flip** | [`game14/`](game14/) | Gravity-flipping neon runner — 8 levels, spinning hazards, orbs, the Core |
+| **Neon Frontier** | [`game15/`](game15/) | Neon territory-claiming grid — close loops to fence ground, dodge void-walkers, bomb the Core Reaper |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level
