@@ -19,11 +19,13 @@ function render(t) {
   ctx.save();
   if (G.shake > 0) ctx.translate((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake);
   drawBg(t);
-  drawBlocks();
-  drawCells();
-  drawPowerups(t);
-  drawEnemies(t);
-  drawPlayer(t);
+  if (grid) {
+    drawBlocks();
+    drawCells();
+    drawPowerups(t);
+    drawEnemies(t);
+    drawPlayer(t);
+  }
   drawParts();
   drawPopups();
   drawFlash();
