@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Flip — Gravity-Flipping Runner</title>
+  <meta name="description" content="Neon Flip — a neon gravity-flipping runner. Flip gravity, dodge obstacles, collect orbs, reach the core." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="topbar">
+      <a id="btn-home" href="../index.html" title="Home">&#9750;</a>
+      <button id="mute-btn" title="Mute">♪</button>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="hud-score" id="hud-score">0</div>
+        <div class="hud-level" id="hud-level"></div>
+        <div class="hud-gems" id="hud-gems"></div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-best" id="hud-best"></div>
+      </div>
+    </div>
+
+    <div id="menu" class="screen">
+      <h1>NEON FLIP</h1>
+      <p>Flip gravity to navigate through neon obstacle courses. Collect orbs, dodge hazards, and reach the core.</p>
+      <button class="btn" id="btn-start">START</button>
+      <ul class="score-list" id="menu-highscores"></ul>
+      <div class="score-entry" id="form-score">
+        <input type="text" id="score-name" maxlength="3" placeholder="XXX" />
+        <button id="btn-save-score">SAVE</button>
+      </div>
+    </div>
+
+    <div id="intro-overlay" class="screen">
+      <div class="intro-text" id="intro-level">LEVEL 1</div>
+      <div id="intro-name">WARMUP</div>
+    </div>
+
+    <div id="pause-overlay" class="screen">
+      <div class="pause-text">PAUSED</div>
+      <button class="btn" id="btn-resume">RESUME</button>
+      <button class="btn pink" id="btn-menu">MENU</button>
+    </div>
+
+    <div id="over" class="screen">
+      <h2>GAME OVER</h2>
+      <p>Score: <strong id="over-score">0</strong></p>
+      <ul class="score-list" id="over-highscores"></ul>
+      <div class="score-entry" id="form-score-over">
+        <input type="text" id="score-name-over" maxlength="3" placeholder="XXX" />
+        <button id="btn-save-score-over">SAVE</button>
+      </div>
+      <button class="btn" id="btn-retry">RETRY</button>
+      <button class="btn pink" id="btn-menu-over">MENU</button>
+      <a class="back-link" href="../index.html">&larr; Back to games</a>
+    </div>
+
+    <div id="win" class="screen">
+      <h2>THE CORE</h2>
+      <p>You reached the core!<br>Final Score: <strong id="win-score">0</strong></p>
+      <ul class="score-list" id="win-highscores"></ul>
+      <div class="score-entry" id="form-score-win">
+        <input type="text" id="score-name-win" maxlength="3" placeholder="XXX" />
+        <button id="btn-save-score-win">SAVE</button>
+      </div>
+      <button class="btn" id="btn-next">PLAY AGAIN</button>
+      <a class="back-link" href="../index.html">&larr; Back to games</a>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
