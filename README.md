@@ -19,6 +19,7 @@ landing page).
 | **Rift Runner** | [`game9/`](game9/) | Neon canyon flyer — 6 sectors, thrust and fuel, drones, upgrades, Rift Warden boss |
 | **Neon Drift** | [`game10/`](game10/) | Thrust-and-fire Asteroids — 10 waves of splitting rocks, power-ups, 2 titans |
 | **Hollow Pulse** | [`game11/`](game11/) | Neon bullet-hell dodging — 8 spell cards, graze scoring, bombs |
+| **Trajectory Strike** | [`game12/`](game12/) | Artillery-style shooter — aim, shoot, and let gravity do the rest |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level

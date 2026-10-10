@@ -2,6 +2,10 @@
 
 Conventions for working in this repository.
 
+## Subagents
+
+Spawn subagents to the extend it makes sense and can be done.
+
 ## Repo layout
 
 ```
