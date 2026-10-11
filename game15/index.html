@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neon Frontier — games-browser</title>
+<meta name="description" content="Neon territory-claiming grid game. Close loops to fence ground, dodge the void-walkers, bomb the Core Reaper." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="stage">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-left">
+      <div class="hud-item">SCORE <span class="val" id="hud-score">0</span></div>
+      <div class="hud-item">BEST <span class="val" id="hud-best">0</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-item">LEVEL <span class="val" id="hud-level">1/10</span></div>
+      <div class="hud-item">CLAIM <span class="val" id="hud-claim">0%</span></div>
+      <div class="hud-item">LIVES <span class="val" id="hud-lives">3</span></div>
+      <div class="hud-item">POWER <span class="val" id="hud-power"></span></div>
+    </div>
+  </div>
+
+  <button id="mute-btn" title="Mute (M)">&#9834; MUTE</button>
+  <div id="topbar"><a id="btn-home" class="icon-btn" href="../index.html" title="Back to game menu">&#127968;</a></div>
+
+  <div id="menu" class="screen">
+    <h1>NEON FRONTIER</h1>
+    <p class="blurb">Claim the grid. Move to leave a trail, return to claimed ground to close a loop &mdash; the ground you fenced becomes yours. Dodge the void-walkers.</p>
+    <button class="btn" id="start-btn">START</button>
+    <div class="hint">WASD / arrows to move &middot; P pause &middot; M mute</div>
+    <ul class="score-list" id="menu-highscores"></ul>
+  </div>
+
+  <div id="intro-overlay" class="screen"><div id="intro-text"></div></div>
+
+  <div id="pause-overlay" class="screen">
+    <p>PAUSED</p>
+    <button class="btn" id="pause-resume">RESUME</button>
+  </div>
+
+  <div id="over" class="screen">
+    <p>GRID LOST &mdash; Score: <strong id="final-score">0</strong></p>
+    <form id="score-entry" class="score-entry">
+      <input type="text" id="score-entry-name" maxlength="3" placeholder="ABC" />
+      <button class="btn" type="submit">SAVE</button>
+    </form>
+    <div class="score-list" id="score-list"></div>
+    <button class="btn" id="over-retry">RETRY</button>
+    <button class="btn pink" id="menu-btn-over">MENU</button>
+    <a class="back-link" href="../index.html" title="Back to game menu">&#127968; game menu</a>
+  </div>
+
+  <div id="win" class="screen">
+    <p>GRID MASTERED &mdash; Score: <strong id="win-score">0</strong></p>
+    <form id="win-entry" class="score-entry">
+      <input type="text" id="win-entry-name" maxlength="3" placeholder="ABC" />
+      <button class="btn" type="submit">SAVE</button>
+    </form>
+    <div class="score-list" id="win-list"></div>
+    <button class="btn" id="win-again">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script src="levels.js"></script>
+<script src="audio.js"></script>
+<script src="render.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
