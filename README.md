@@ -23,6 +23,7 @@ landing page).
 | **Neon Tether** | [`game13/`](game13/) | Gravity-swing tether platformer — hook pegs, swing across lava, reach the flag |
 | **Neon Flip** | [`game14/`](game14/) | Gravity-flipping neon runner — 8 levels, spinning hazards, orbs, the Core |
 | **Neon Frontier** | [`game15/`](game15/) | Neon territory-claiming grid — close loops to fence ground, dodge void-walkers, bomb the Core Reaper |
+| **Neon Pinball** | [`game16/`](game16/) | Neon arcade pinball — 5 tables, bumpers, targets, bonus orbs, score multiplier |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level

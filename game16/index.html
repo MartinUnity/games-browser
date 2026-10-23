@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Pinball</title>
+  <meta name="description" content="Neon Pinball — a neon arcade pinball game with 5 tables, bumpers, targets and a highscore board." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230b0b1a'/%3E%3Ccircle cx='50' cy='40' r='14' fill='%234de0ff'/%3E%3Crect x='20' y='70' width='25' height='8' rx='4' fill='%239d4dff'/%3E%3Crect x='55' y='70' width='25' height='8' rx='4' fill='%239d4dff'/%3E%3Ccircle cx='50' cy='20' r='8' fill='%23ff5d9a'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- In-game HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-box">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-box hud-mid">
+          <span class="hud-label">TABLE</span>
+          <span id="hud-table" class="hud-value">1</span>
+        </div>
+        <div class="hud-box">
+          <span class="hud-label">BEST</span>
+          <span id="hud-best" class="hud-value">0</span>
+        </div>
+        <div class="hud-box hud-balls">
+          <span id="hud-balls"></span>
+        </div>
+      </div>
+
+      <!-- Top-right controls -->
+      <div id="topbar">
+        <a id="btn-home" class="icon-btn" href="../index.html" title="Back to game menu" aria-label="Back to game menu">&#127968;</a>
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">&#10074;&#10074;</button>
+        <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">&#128266;</button>
+      </div>
+
+      <!-- Center messages / overlays -->
+      <div id="overlay">
+        <!-- Menu -->
+        <section id="screen-menu" class="screen">
+          <h1 class="logo">NEON<span>PINBALL</span></h1>
+          <p class="tagline">Flip, bounce, score. Neon arcades, zero gravity.</p>
+          <button id="btn-play" class="btn btn-primary">PLAY</button>
+          <div class="hs-wrap">
+            <h2 class="hs-title">HIGH SCORES</h2>
+            <ol id="hs-list" class="hs-list"></ol>
+          </div>
+          <p class="hint">&larr; / &rarr; or A / D to flip &middot; Hold Space to charge plunger, release to launch</p>
+          <a class="back-link" href="../index.html" title="Back to game menu">&#127968; game menu</a>
+        </section>
+
+        <!-- Table intro -->
+        <section id="screen-level" class="screen hidden">
+          <h2 class="level-title" id="level-title">TABLE 1</h2>
+          <p class="level-name" id="level-name">Classic</p>
+          <p class="hint">Hold Space to charge, release to launch</p>
+        </section>
+
+        <!-- Pause -->
+        <section id="screen-pause" class="screen hidden">
+          <h2 class="big">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-quit" class="btn">QUIT</button>
+          </div>
+        </section>
+
+        <!-- Game over -->
+        <section id="screen-over" class="screen hidden">
+          <h2 class="big over-title">GAME OVER</h2>
+          <p class="final-score">Score <span id="over-score">0</span></p>
+          <p id="over-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="over-entry" class="hidden">
+            <p class="entry-label">Enter your initials</p>
+            <form id="hs-form">
+              <input id="hs-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-menu" class="btn">MENU</button>
+          </div>
+        </section>
+
+        <!-- Win -->
+        <section id="screen-win" class="screen hidden">
+          <h2 class="big win-title">YOU WIN!</h2>
+          <p class="final-score">Final score <span id="win-score">0</span></p>
+          <p id="win-new" class="new-record hidden">NEW HIGH SCORE!</p>
+          <div id="win-entry" class="hidden">
+            <p class="entry-label">Enter your initials</p>
+            <form id="win-form">
+              <input id="win-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-win-retry" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-win-menu" class="btn">MENU</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p id="footer">Neon Pinball &middot; built with vanilla JS &amp; Web Audio</p>
+  </div>
+  <script src="tables.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
