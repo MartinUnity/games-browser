@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game15/`), is
+is `game17/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -24,6 +24,7 @@ landing page).
 | **Neon Flip** | [`game14/`](game14/) | Gravity-flipping neon runner — 8 levels, spinning hazards, orbs, the Core |
 | **Neon Frontier** | [`game15/`](game15/) | Neon territory-claiming grid — close loops to fence ground, dodge void-walkers, bomb the Core Reaper |
 | **Neon Racer** | [`game16/`](game16/) | Endless neon runner — dodge obstacles, collect power-ups, and race to beat your high score |
+| **Neon Chomp** | [`game17/`](game17/) | Neon maze chomper — clear the pellets, dodge four ghost programs, power-pellet chain eating |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level
