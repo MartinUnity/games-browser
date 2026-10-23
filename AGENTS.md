@@ -35,6 +35,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 14 | Neon Flip | gravity-flipping neon runner |
 | 15 | Neon Frontier | neon territory-claiming grid (Qix-style) |
 | 16 | Neon Pinball | neon arcade pinball |
+| 17 | Neon Chomp | maze chomper (Pac-Man-style) |
 
 New games go here as the next free number.
 
