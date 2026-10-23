@@ -34,6 +34,8 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 13 | Neon Tether | gravity-swing tether platformer |
 | 14 | Neon Flip | gravity-flipping neon runner |
 | 15 | Neon Frontier | neon territory-claiming grid (Qix-style) |
+| 16 | Neon Racer | endless runner |
+| 17 | Neon Chomp | maze chomper (Pac-Man-style) |
 
 New games go here as the next free number.
 

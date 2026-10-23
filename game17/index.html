@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Chomp</title>
+  <meta name="description" content="Neon maze chomper. Eat the grid, dodge the ghosts, grab a power pellet and turn the tables." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game-canvas"></canvas>
+
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hud-item">SCORE <span class="val" id="hud-score">0</span></div>
+        <div class="hud-item">BEST <span class="val" id="hud-best">0</span></div>
+        <div class="hud-item">LEVEL <span class="val" id="hud-level">1</span></div>
+        <div class="hud-item">LIVES <span class="val" id="hud-lives">&#9679; &#9679; &#9679;</span></div>
+      </div>
+      <div class="hud-right">
+        <button id="mute-btn" title="Mute (M)">MUTE</button>
+        <a id="btn-home" class="icon-btn" href="../index.html" title="Back to game menu" aria-label="Back to game menu">&#127968;</a>
+      </div>
+    </div>
+
+    <div id="menu" class="screen">
+      <h1>NEON CHOMP</h1>
+      <p class="blurb">Neon maze chomper. Clear the grid, dodge the ghosts — grab a power pellet and turn the tables.</p>
+      <button class="btn" id="start-btn">START</button>
+      <ul class="score-list" id="menu-list"></ul>
+      <div class="hint">WASD / Arrows to move &middot; P pause &middot; M mute</div>
+    </div>
+
+    <div id="intro-overlay" class="screen translucent">
+      <h2 id="intro-title">LEVEL 1</h2>
+      <p id="intro-name" class="level-name">CIRCUIT WAKE</p>
+      <p id="intro-maze" class="dim">PRIME GRID</p>
+      <div id="intro-count" class="count">2</div>
+    </div>
+
+    <div id="pause-overlay" class="screen">
+      <h2>PAUSED</h2>
+      <button class="btn" id="resume-btn">RESUME</button>
+      <button class="btn pink" id="menu-btn">MENU</button>
+    </div>
+
+    <div id="over" class="screen">
+      <h1 style="color: var(--pink);">GAME OVER</h1>
+      <p>Score: <strong id="over-final">0</strong></p>
+      <form id="score-entry" class="score-entry">
+        <input type="text" id="score-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="over-list"></div>
+      <button class="btn" id="retry-btn">RETRY</button>
+      <button class="btn pink" id="menu-btn-over">MENU</button>
+      <a class="back-link" href="../index.html" title="Back to game menu">&#127968; game menu</a>
+    </div>
+
+    <div id="win" class="screen">
+      <h2 style="color: var(--gold);">GRID CLEARED!</h2>
+      <p>All nine circuits devoured. The ghosts are gone.</p>
+      <p>Score: <strong id="win-final">0</strong></p>
+      <form id="win-entry" class="score-entry">
+        <input type="text" id="win-name" maxlength="3" placeholder="ABC" />
+        <button class="btn" type="submit">SAVE</button>
+      </form>
+      <div class="score-list" id="win-list"></div>
+      <button class="btn" id="win-retry">PLAY AGAIN</button>
+      <button class="btn pink" id="menu-btn-win">MENU</button>
+      <a class="back-link" href="../index.html" title="Back to game menu">&#127968; game menu</a>
+    </div>
+  </div>
+
+  <script src="levels.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
