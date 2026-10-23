@@ -1,0 +1,254 @@
+:root {
+  --bg: #06040e;
+  --cyan: #40d0ff;
+  --pink: #ff4080;
+  --gold: #f0c040;
+  --green: #60e860;
+  --text: #e8e4f2;
+  --dim: #8b83a8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#stage {
+  position: relative;
+  width: min(100vw - 20px, calc((100vh - 40px) * 1.6));
+  height: min(100vh, calc(100vw / 1.6));
+  aspect-ratio: 1.6 / 1;
+  overflow: hidden;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* HUD */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+#hud .hud-left {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+#hud .hud-item {
+  color: var(--dim);
+}
+
+#hud .val {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+#hud .label {
+  font-size: 11px;
+  color: var(--dim);
+}
+
+#hud #hud-score {
+  font-size: 16px;
+  color: var(--cyan);
+}
+
+#hud #hud-best {
+  color: var(--dim);
+}
+
+#hud #hud-lap {
+  color: var(--gold);
+}
+
+#hud #hud-lives {
+  color: var(--pink);
+  letter-spacing: 2px;
+}
+
+#mute-btn {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: var(--dim);
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#mute-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#topbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 8;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(64, 208, 255, 0.3);
+  background: rgba(6, 4, 14, 0.6);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.icon-btn:hover {
+  background: rgba(64, 208, 255, 0.18);
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 4, 14, 0.92);
+  z-index: 20;
+  gap: 16px;
+}
+
+.screen h1 {
+  font-size: 36px;
+  letter-spacing: 6px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--cyan), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.screen h2 {
+  font-size: 22px;
+  color: var(--gold);
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.screen p {
+  font-size: 13px;
+  color: var(--dim);
+  text-align: center;
+  line-height: 1.6;
+  max-width: 400px;
+}
+
+.btn {
+  padding: 10px 28px;
+  border: 1px solid var(--cyan);
+  background: rgba(64, 208, 255, 0.1);
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  background: rgba(64, 208, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.btn.pink {
+  border-color: var(--pink);
+  color: var(--pink);
+  background: rgba(255, 64, 128, 0.1);
+}
+
+.btn.pink:hover {
+  background: rgba(255, 64, 128, 0.25);
+}
+
+form.score-entry {
+  display: none;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
+form.score-entry input {
+  font-family: monospace;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--pink);
+  border-radius: 4px;
+  padding: 6px 10px;
+  width: 90px;
+  text-align: center;
+}
+
+.score-list {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.score-list li {
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--dim);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+}
+
+.score-list li span:first-child {
+  color: var(--text);
+}
+
+.score-list li span:last-child {
+  color: var(--gold);
+}
+
+.back-link {
+  color: var(--dim);
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.back-link:hover {
+  color: var(--cyan);
+}
