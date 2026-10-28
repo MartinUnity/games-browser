@@ -38,6 +38,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 17 | Neon Chomp | maze chomper (Pac-Man-style) |
 | 18 | Neon Cascade | neon block-stacking well game (Tetris-style) |
 | 19 | Neon Bomber | neon grid bomber (Bomberman-style, 2-player versus) |
+| 20 | Neon Lander | neon lunar lander (physics, fuel, wind, moving pads) |
 
 New games go here as the next free number.
 

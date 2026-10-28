@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game19/`), is
+is `game20/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -27,6 +27,7 @@ landing page).
 | **Neon Chomp** | [`game17/`](game17/) | Neon maze chomper — clear the pellets, dodge four ghost programs, power-pellet chain eating |
 | **Neon Cascade** | [`game18/`](game18/) | Neon block stacker — 9 wells, wall kicks, hold, T-spins, surges, boss wells |
 | **Neon Bomber** | [`game19/`](game19/) | Neon grid bomber — 9 grids, chain blasts, five power-ups, the Core Warden, 2-player versus |
+| **Neon Lander** | [`game20/`](game20/) | Neon lunar lander — 9 landing sites, fuel management, gravity, wind, moving pads |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level
