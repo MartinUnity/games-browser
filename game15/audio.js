@@ -15,7 +15,7 @@ const Music = (() => {
       current = name;
       const el = els[name] || (els[name] = new window.Audio(src[name]));
       el.loop = true;
-      el.volume = 0.4;
+      el.volume = 0.22;
       el.currentTime = 0;
       el.play().catch(() => {
         const retry = () => {

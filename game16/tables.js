@@ -18,7 +18,7 @@ const CFG = {
   TARGET_PTS: 100,
   SLING_PTS: 25,
   SLING_BOUNCE: 0.7,
-  PLUNGER_POWER: 520,
+  PLUNGER_POWER: 800,   // must clear the ~620px lane to reach the top deflector
   BALLS_PER_GAME: 3,
   TABLES: 5,
   DRAIN_Y: 780,
@@ -114,7 +114,7 @@ const TABLES = [
     ],
     targets: [
       { x: 100, y: 450, w: 30, h: 12, label: "F" },
-      { x: 500, y: 450, w: 30, h: 12, label: "G" },
+      { x: 470, y: 450, w: 30, h: 12, label: "G" },
       { x: 200, y: 580, w: 30, h: 12, label: "H" },
       { x: 400, y: 580, w: 30, h: 12, label: "I" },
     ],
@@ -151,7 +151,7 @@ const TABLES = [
     ],
     targets: [
       { x: 100, y: 430, w: 30, h: 12, label: "J" },
-      { x: 500, y: 430, w: 30, h: 12, label: "K" },
+      { x: 470, y: 430, w: 30, h: 12, label: "K" },
       { x: 170, y: 560, w: 28, h: 12, label: "L" },
       { x: 430, y: 560, w: 28, h: 12, label: "M" },
       { x: 300, y: 620, w: 36, h: 12, label: "N" },
@@ -190,7 +190,7 @@ const TABLES = [
     ],
     targets: [
       { x: 90, y: 400, w: 28, h: 12, label: "P" },
-      { x: 510, y: 400, w: 28, h: 12, label: "Q" },
+      { x: 470, y: 400, w: 28, h: 12, label: "Q" },
       { x: 140, y: 530, w: 26, h: 12, label: "R" },
       { x: 460, y: 530, w: 26, h: 12, label: "S" },
       { x: 250, y: 600, w: 26, h: 12, label: "T" },

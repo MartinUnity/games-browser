@@ -20,6 +20,9 @@ const CFG = {
   MAX_FIRE: 8,
   MAX_SPEED: 1.9,
   MAX_LIVES: 5,
+  VERSUS_WINS: 3,      // rounds needed to take a versus match
+  VERSUS_DENSITY: 0.5, // crate share in the mirrored versus arena
+  VERSUS_MOBS: 2,      // hostiles at round 1 (one more every second round)
 };
 
 const TILE = { EMPTY: 0, HARD: 1, SOFT: 2 };

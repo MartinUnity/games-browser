@@ -13,10 +13,10 @@
 
     <div id="hud">
       <div class="hud-left">
-        <div class="hud-item">SCORE <span class="val" id="hud-score">0</span></div>
-        <div class="hud-item">BEST <span class="val" id="hud-best">0</span></div>
-        <div class="hud-item">GRID <span class="val" id="hud-grid">1 / 9</span></div>
-        <div class="hud-item">LIVES <span class="val" id="hud-lives">&#9679; &#9679; &#9679;</span></div>
+        <div class="hud-item" id="hud-score-item">SCORE <span class="val" id="hud-score">0</span></div>
+        <div class="hud-item" id="hud-best-item">BEST <span class="val" id="hud-best">0</span></div>
+        <div class="hud-item"><span id="hud-grid-label">GRID</span> <span class="val" id="hud-grid">1 / 9</span></div>
+        <div class="hud-item"><span id="hud-lives-label">LIVES</span> <span class="val" id="hud-lives">&#9679; &#9679; &#9679;</span></div>
       </div>
       <div class="hud-right">
         <button id="mute-btn" title="Mute (M)">MUTE</button>
@@ -26,10 +26,13 @@
 
     <div id="menu" class="screen">
       <h1>NEON BOMBER</h1>
-      <p class="blurb">Neon grid bomber. Plant bombs, blast the crates, wipe out the hostiles and step through the exit &mdash; nine grids, one Core Warden.</p>
-      <button class="btn" id="start-btn">START</button>
+      <p class="blurb">Neon grid bomber. Plant bombs, blast the crates, wipe out the hostiles and step through the exit &mdash; nine grids, one Core Warden. Or grab a friend: two bombers, one keyboard, last one standing takes the round.</p>
+      <div class="menu-buttons">
+        <button class="btn" id="start-btn">1 PLAYER</button>
+        <button class="btn pink" id="start2-btn">2 PLAYERS</button>
+      </div>
       <ul class="score-list" id="menu-list"></ul>
-      <div class="hint">WASD / arrows move &middot; SPACE plant bomb &middot; P pause &middot; M mute</div>
+      <div class="hint">P1 WASD + SPACE &middot; P2 ARROWS + ENTER &middot; P pause &middot; M mute</div>
     </div>
 
     <div id="intro-overlay" class="screen translucent">
@@ -59,9 +62,9 @@
     </div>
 
     <div id="win" class="screen">
-      <h2 style="color: var(--gold);">ALL GRIDS CLEARED!</h2>
-      <p>Nine grids bombed clean. The Core Warden is scrap.</p>
-      <p>Score: <strong id="win-final">0</strong></p>
+      <h2 id="win-title" style="color: var(--gold);">ALL GRIDS CLEARED!</h2>
+      <p id="win-blurb">Nine grids bombed clean. The Core Warden is scrap.</p>
+      <p id="win-score-line">Score: <strong id="win-final">0</strong></p>
       <form id="win-entry" class="score-entry">
         <input type="text" id="win-name" maxlength="3" placeholder="ABC" />
         <button class="btn" type="submit">SAVE</button>
