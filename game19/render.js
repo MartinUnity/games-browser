@@ -101,16 +101,67 @@ const Render = (() => {
   }
 
   function drawPanels(t) {
+    if (G.mode === "versus") drawVersusPanels(t);
+    else drawSoloPanels(t);
+  }
+
+  function drawLoadout(x, y, w, h, p, label) {
+    panel(x, y, w, h, label);
+    statRow(x + 12, y + 14, "BOMBS", String(p.bombs), "#ffd44d");
+    pips(x + 12, y + 20, p.bombs, CFG.MAX_BOMBS, "#ffd44d");
+    statRow(x + 12, y + 68, "FIRE", String(p.fire), "#ff9d40");
+    pips(x + 12, y + 74, p.fire, CFG.MAX_FIRE, "#ff9d40");
+    statRow(x + 12, y + 122, "SPEED", p.speed.toFixed(2) + "x", "#3dff8f");
+    statRow(x + 12, y + 152, "SHIELD", p.shield > 0 ? Math.ceil(p.shield) + "S" : "—", "#4dd8ff");
+    statRow(x + 12, y + 182, "WINS", String(p.wins), p.color);
+  }
+
+  function drawVersusPanels(t) {
+    const p1 = players[0], p2 = players[1];
+    if (p1) drawLoadout(16, BY, 152, 250, p1, "P1 · WASD");
+    if (p2) drawLoadout(792, BY, 152, 250, p2, "P2 · ARROWS");
+
+    ctx.save();
+    ctx.font = "bold 11px " + FONT;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#8b83a8";
+    ctx.fillText("FIRST TO " + CFG.VERSUS_WINS, 28, 330);
+    ctx.fillText("BOMB: SPACE", 28, 352);
+    ctx.fillText("BOMB: ENTER", 804, 352);
+
+    ctx.fillText("HOSTILES", 28, 400);
+    ctx.fillStyle = "#ff4d88";
+    ctx.font = "bold 22px " + FONT;
+    ctx.fillText(String(enemies.filter((e) => e.alive).length), 28, 426);
+
+    ctx.fillStyle = "#8b83a8";
+    ctx.font = "bold 11px " + FONT;
+    ctx.fillText("CRATES", 804, 400);
+    ctx.fillStyle = "#e8e4f2";
+    ctx.font = "bold 22px " + FONT;
+    ctx.fillText(String(G.crates), 804, 426);
+
+    ctx.fillStyle = "#4a4266";
+    ctx.font = "10px " + FONT;
+    ctx.fillText("BLAST THE OTHER", 28, 470);
+    ctx.fillText("BOMBER, DODGE", 28, 484);
+    ctx.fillText("THE HOSTILES", 28, 498);
+    ctx.fillText("LAST ONE STANDING", 804, 470);
+    ctx.fillText("TAKES THE ROUND", 804, 484);
+    ctx.restore();
+  }
+
+  function drawSoloPanels(t) {
     const L = GRIDS[G.gridIdx];
 
     // ---- left: loadout ----
     panel(16, BY, 152, BH, "LOADOUT");
-    statRow(28, 62, "BOMBS", String(P.bombs), "#ffd44d");
-    pips(28, 68, P.bombs, CFG.MAX_BOMBS, "#ffd44d");
-    statRow(28, 116, "FIRE", String(P.fire), "#ff9d40");
-    pips(28, 122, P.fire, CFG.MAX_FIRE, "#ff9d40");
-    statRow(28, 170, "SPEED", P.speed.toFixed(2) + "x", "#3dff8f");
-    statRow(28, 200, "SHIELD", P.shield > 0 ? Math.ceil(P.shield) + "S" : "—", "#4dd8ff");
+    statRow(28, 62, "BOMBS", String(players[0].bombs), "#ffd44d");
+    pips(28, 68, players[0].bombs, CFG.MAX_BOMBS, "#ffd44d");
+    statRow(28, 116, "FIRE", String(players[0].fire), "#ff9d40");
+    pips(28, 122, players[0].fire, CFG.MAX_FIRE, "#ff9d40");
+    statRow(28, 170, "SPEED", players[0].speed.toFixed(2) + "x", "#3dff8f");
+    statRow(28, 200, "SHIELD", players[0].shield > 0 ? Math.ceil(players[0].shield) + "S" : "—", "#4dd8ff");
 
     ctx.save();
     ctx.font = "bold 11px " + FONT;
@@ -178,7 +229,7 @@ const Render = (() => {
     ctx.fillText("CLEAR THE HOSTILES", 804, 498);
     ctx.fillText("THEN STEP THROUGH", 804, 512);
     ctx.restore();
-  }
+    }
 
   function drawFloor(t) {
     ctx.save();
@@ -283,12 +334,13 @@ const Render = (() => {
       const r = 13 * pulse;
       ctx.save();
       ctx.translate(px, py);
+      const base = b.owner === 2 ? "#ff4d88" : "#ffd44d";
       const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r);
       g.addColorStop(0, "#ffffff");
-      g.addColorStop(0.35, urgency > 0.7 ? "#ff9d40" : "#ffd44d");
-      g.addColorStop(1, "#7a3a00");
+      g.addColorStop(0.35, urgency > 0.7 ? "#ff9d40" : base);
+      g.addColorStop(1, b.owner === 2 ? "#5a0f28" : "#7a3a00");
       ctx.fillStyle = g;
-      ctx.shadowColor = urgency > 0.7 ? "#ff4d88" : "#ffd44d";
+      ctx.shadowColor = urgency > 0.7 ? "#ff9d40" : base;
       ctx.shadowBlur = 14;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -486,20 +538,20 @@ const Render = (() => {
     ctx.restore();
   }
 
-  function drawPlayer(t) {
-    if (!P.alive) return;
-    const px = cellX(P.x), py = cellY(P.y);
-    const blink = P.invuln > 0 && Math.floor(t * 14) % 2 === 0;
+  function drawPlayer(p, t) {
+    if (!p.alive) return;
+    const px = cellX(p.x), py = cellY(p.y);
+    const blink = p.invuln > 0 && Math.floor(t * 14) % 2 === 0;
     ctx.save();
     ctx.translate(px, py);
     ctx.globalAlpha = blink ? 0.35 : 1;
 
-    if (P.shield > 0) {
+    if (p.shield > 0) {
       ctx.strokeStyle = "#4dd8ff";
       ctx.shadowColor = "#4dd8ff";
       ctx.shadowBlur = 14;
       ctx.lineWidth = 2;
-      ctx.globalAlpha = (blink ? 0.2 : 0.75) * (P.shield < 3 && Math.floor(t * 8) % 2 ? 0.4 : 1);
+      ctx.globalAlpha = (blink ? 0.2 : 0.75) * (p.shield < 3 && Math.floor(t * 8) % 2 ? 0.4 : 1);
       ctx.beginPath();
       ctx.arc(0, 0, 17 + Math.sin(t * 5) * 1.5, 0, Math.PI * 2);
       ctx.stroke();
@@ -508,10 +560,10 @@ const Render = (() => {
     }
 
     const g = ctx.createLinearGradient(0, -13, 0, 13);
-    g.addColorStop(0, "#aef4ff");
-    g.addColorStop(1, "#2b8fd6");
+    g.addColorStop(0, p.id === 2 ? "#ffc2d6" : "#aef4ff");
+    g.addColorStop(1, p.id === 2 ? "#c62b62" : "#2b8fd6");
     ctx.fillStyle = g;
-    ctx.shadowColor = "#4dd8ff";
+    ctx.shadowColor = p.color;
     ctx.shadowBlur = 14;
     rr(ctx, -12, -12, 24, 24, 7);
     ctx.fill();
@@ -519,7 +571,7 @@ const Render = (() => {
 
     // visor points where the bomber is heading
     ctx.fillStyle = "#05060f";
-    const d = DIRS[P.dir] || DIRS.down;
+    const d = DIRS[p.dir] || DIRS.down;
     rr(ctx, -7 + d.x * 4, -7 + d.y * 4, 14, 14, 4);
     ctx.fill();
     ctx.fillStyle = "#ffd44d";
@@ -591,7 +643,7 @@ const Render = (() => {
     drawBombs(G.t);
     for (const e of enemies) if (e.alive) drawEnemy(e, G.t);
     drawBoss(G.t);
-    drawPlayer(G.t);
+    for (const p of players) drawPlayer(p, G.t);
     drawBlasts(G.t);
     drawParticles();
     drawPopups();

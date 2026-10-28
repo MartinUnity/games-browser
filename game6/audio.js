@@ -6,7 +6,7 @@ const Music = (() => {
   function load(name, src) {
     const el = new window.Audio(src);
     el.loop = true;
-    el.volume = 0.4;
+    el.volume = 0.22;
     tracks[name] = el;
     return el;
   }
@@ -26,7 +26,7 @@ const Music = (() => {
     },
     pause() { if (current) tracks[current].pause(); current = null; },
     stop() { if (current) tracks[current].pause(); current = null; },
-    setMuted(m) { Object.values(tracks).forEach(t => t.volume = m ? 0 : 0.4); },
+    setMuted(m) { Object.values(tracks).forEach(t => t.volume = m ? 0 : 0.22); },
     init() { if (ctx.state === "suspended") ctx.resume(); },
   };
 })();

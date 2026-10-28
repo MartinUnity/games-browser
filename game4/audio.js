@@ -12,7 +12,7 @@ const Music = {
   loopEl: null,
   current: null,
   muted: false,
-  VOLUME: 0.5,
+  VOLUME: 0.22,
 
   ensure() {
     if (!this.loopEl) {

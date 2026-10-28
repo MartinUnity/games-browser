@@ -37,7 +37,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 16 | Neon Pinball | neon arcade pinball |
 | 17 | Neon Chomp | maze chomper (Pac-Man-style) |
 | 18 | Neon Cascade | neon block-stacking well game (Tetris-style) |
-| 19 | Neon Bomber | neon grid bomber (Bomberman-style) |
+| 19 | Neon Bomber | neon grid bomber (Bomberman-style, 2-player versus) |
 
 New games go here as the next free number.
 
@@ -111,7 +111,7 @@ Script load order in `index.html` is always:
 - Pierce collisions: consume the bullet (`pierce--` + splice/`break`) *after* the
   `if (hp <= 0)` branch; consuming first makes plain bullets unable to kill.
 - Audio: the first `AudioContext.resume()` / `Audio().play()` must happen inside a
-  user gesture — wire `firstGesture()` to a button click. Music volume ~0.4 so
+  user gesture — wire `firstGesture()` to a button click. Music volume ~0.22 so
   0.5-gain SFX aren't drowned out; `sfxGain` is created lazily in `Audio.init()`,
   check before using it directly.
 - Level flow: start each level in an `intro` countdown state; generate wave

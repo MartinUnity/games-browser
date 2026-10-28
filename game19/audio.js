@@ -18,7 +18,7 @@ const Music = (() => {
       current = name;
       const el = els[name] || (els[name] = new window.Audio(src[name]));
       el.loop = true;
-      el.volume = 0.4;
+      el.volume = 0.10;
       el.currentTime = 0;
       el.play().catch(() => {
         const retry = () => {
@@ -109,6 +109,46 @@ const Audio = (() => {
     node.start(t0);
   }
 
+  // Explosion: a noise body swept down through a lowpass, plus a sub thump.
+  // Layered so it still reads as a blast under the music.
+  function blast({ vol = 0.5, dur = 0.45, delay = 0 }) {
+    if (muted || !ensure()) return;
+    const t0 = ctx.currentTime + delay;
+
+    const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) {
+      const k = i / n;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.2);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(2800, t0);
+    lp.frequency.exponentialRampToValueAtTime(160, t0 + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(sfxGain);
+    src.start(t0);
+
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(130, t0);
+    o.frequency.exponentialRampToValueAtTime(36, t0 + 0.3);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(vol * 0.85, t0);
+    og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.32);
+    o.connect(og);
+    og.connect(sfxGain);
+    o.start(t0);
+    o.stop(t0 + 0.36);
+  }
+
   const sfx = {
     click: () => tone({ freq: 520, dur: 0.06, vol: 0.2 }),
     deny: () => tone({ freq: 220, end: 160, dur: 0.12, vol: 0.25 }),
@@ -117,13 +157,10 @@ const Audio = (() => {
       tone({ freq: 300, end: 180, dur: 0.09, vol: 0.22, type: "triangle" });
       noise({ dur: 0.05, vol: 0.1 });
     },
-    boom: () => {
-      tone({ freq: 150, end: 45, type: "sawtooth", dur: 0.34, vol: 0.34 });
-      noise({ dur: 0.3, vol: 0.3 });
-    },
+    boom: () => blast({ vol: 0.55, dur: 0.5 }),
     chain: () => {
-      tone({ freq: 420, end: 900, type: "square", dur: 0.16, vol: 0.24 });
-      noise({ dur: 0.16, vol: 0.16, delay: 0.03 });
+      blast({ vol: 0.5, dur: 0.42 });
+      tone({ freq: 420, end: 900, type: "square", dur: 0.16, vol: 0.2, delay: 0.02 });
     },
     crate: () => {
       tone({ freq: 240, end: 120, dur: 0.1, vol: 0.16, type: "triangle" });
@@ -152,8 +189,9 @@ const Audio = (() => {
       noise({ dur: 0.1, vol: 0.18 });
     },
     bossDie: () => {
-      tone({ freq: 320, end: 40, type: "sawtooth", dur: 1.0, vol: 0.36 });
-      noise({ dur: 0.8, vol: 0.28, delay: 0.1 });
+      blast({ vol: 0.6, dur: 1.1 });
+      blast({ vol: 0.45, dur: 0.7, delay: 0.18 });
+      tone({ freq: 320, end: 40, type: "sawtooth", dur: 1.0, vol: 0.3 });
       tone({ freq: 880, dur: 0.2, vol: 0.2, delay: 0.5 });
     },
     die: () => {

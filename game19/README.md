@@ -1,6 +1,6 @@
 # Neon Bomber (game19)
 
-Neon grid bomber — plant bombs, blast the crates, wipe out the hostiles and step through the exit. Nine grids, chain reactions, five power-ups, and a Core Warden waiting at the end.
+Neon grid bomber — plant bombs, blast the crates, wipe out the hostiles and step through the exit. Nine grids, chain reactions, five power-ups, and a Core Warden waiting at the end. Or grab a friend: **2-player versus** on one keyboard, last bomber standing takes the round.
 
 ## Run
 
@@ -8,15 +8,28 @@ Open `game19/index.html` directly from the filesystem (`file://`) or serve the r
 
 ## Controls
 
+**1 player**
+
 | Input | Action |
 |---|---|
 | WASD / arrows | move one cell at a time (hold to keep walking) |
 | SPACE / X | plant a bomb on the cell you are standing on |
 | P / Esc | pause |
 | M | toggle mute |
-| click / touch | start, retry, menu buttons (also unlocks audio autoplay) |
+
+**2 players (versus)**
+
+| Input | Player 1 | Player 2 |
+|---|---|---|
+| move | W A S D | arrow keys |
+| plant bomb | SPACE / X | ENTER / Numpad 0 / right Shift |
+| pause / mute | P or Esc / M | — |
+
+Click / touch on the menu buttons also unlocks audio autoplay.
 
 ## Gameplay
+
+### Solo
 
 - You are the cyan bomber in a 15×13 arena. Every grid is seeded, so a retry after dying rebuilds the same layout.
 - **Bombs** burn for 2.2 s, then throw a cross-shaped blast `FIRE` cells in each direction. Blasts stop at hard walls and are absorbed by the first crate they hit.
@@ -32,6 +45,15 @@ Open `game19/index.html` directly from the filesystem (`file://`) or serve the r
 - Dying costs a life and resets your loadout to base (classic bomber rules). Three lives, extra life at 10,000 points.
 - Clear all nine grids for the win screen.
 
+### Versus (2 players)
+
+- Both bombers start in opposite corners of a **mirrored arena** — every crate is reflected through the centre, so neither side gets better cover. The layout is re-seeded each round.
+- Each bomber has their own loadout, their own bomb count and their own bomb colour (cyan / pink). Blasts hurt **everyone**, including the bomber who planted them.
+- **Hostiles stay in** as shared chaos: 2 at round 1, one more every second round (max 4). Hunters and phantoms chase whichever bomber is nearest.
+- A round ends when one bomber is left standing. **First to 3 rounds** takes the match. A double KO awards nothing and the round is replayed.
+- `LIFE` pickups become a 6-second shield in versus, since there are no spare lives.
+- No exit and no score entry in versus — the win screen shows the round tally.
+
 ## Scoring
 
 | Event | Points |
@@ -43,20 +65,22 @@ Open `game19/index.html` directly from the filesystem (`file://`) or serve the r
 | grid cleared | +1000, plus +10 per second under par |
 | all nine grids | +5000 |
 
-Highscores: top 10, 3-letter initials, `localStorage` key `neon-bomber-highscores-v1`.
+Highscores (solo): top 10, 3-letter initials, `localStorage` key `neon-bomber-highscores-v1`.
 
 ## Features
 
 - 960×600 logical canvas, CSS-scaled stage
-- 9 seeded grids with rising crate density, hostile mix and pace
+- 9 seeded solo grids with rising crate density, hostile mix and pace
+- 2-player versus: mirrored arena, per-player loadouts and bomb colours, best-of-5 rounds
 - grid-stepped movement with smooth interpolation, bomb-blocking and step-off-your-own-bomb rules
 - cross-blast propagation with crate absorption and bomb chain reactions
-- BFS hostile AI (hunters path around crates, phantoms path through them)
+- BFS hostile AI (hunters path around crates, phantoms path through them, both target the nearest bomber)
 - floating boss with contact damage, minion spawns and blast-hit cooldown
 - five power-ups, shield absorption, extra life at 10k, par-time clear bonus
-- DOM HUD (score, best, grid, lives) plus canvas loadout/grid panels
-- pause, game-over and win overlays with highscore entry
-- shared CC0 MP3 soundtrack (menu, gameplay, boss)
+- DOM HUD (score, best, grid/round, lives/wins) plus canvas loadout panels per mode
+- pause, game-over and win overlays with highscore entry (solo)
+- layered explosion SFX (lowpass-swept noise body + sub thump) for bombs, chains and the boss
+- shared CC0 MP3 soundtrack (menu, gameplay, boss), mixed low (0.10) so the blasts sit on top
 
 ## Files
 
@@ -67,7 +91,7 @@ Highscores: top 10, 3-letter initials, `localStorage` key `neon-bomber-highscore
 | `grids.js` | tuning constants, tile codes, grid table, enemy and power-up definitions |
 | `audio.js` | MP3 music wrapper, synthesized SFX, highscore storage |
 | `render.js` | all canvas drawing (arena, crates, bombs, blasts, hostiles, boss, panels) |
-| `game.js` | state, update loop, grid movement, bombs, blasts, hostile AI, boss, input, UI wiring |
+| `game.js` | state, update loop, grid movement, bombs, blasts, hostile AI, boss, versus rounds, input, UI wiring |
 
 ## Credits
 

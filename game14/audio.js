@@ -7,7 +7,7 @@ const Music = (() => {
   function init() {
     if (_audio) return;
     _audio = new _Audio();
-    _audio.volume = 0.4;
+    _audio.volume = 0.22;
     _audio.loop = true;
   }
 
