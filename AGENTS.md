@@ -39,6 +39,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 18 | Neon Cascade | neon block-stacking well game (Tetris-style) |
 | 19 | Neon Bomber | neon grid bomber (Bomberman-style, 2-player versus) |
 | 20 | Neon Lander | neon lunar lander (physics, fuel, wind, moving pads) |
+| 21 | Neon Sentinel | neon missile-command defense (interceptors, cities, MIRVs, seekers, boss carrier) |
 
 New games go here as the next free number.
 

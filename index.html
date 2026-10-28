@@ -38,22 +38,22 @@
     header p { color: var(--dim); margin-top: 8px; font-size: 14px; letter-spacing: 1px; }
     main {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
       width: 100%;
-      max-width: 1100px;
+      max-width: 1280px;
     }
     a.card {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
-      padding: 26px 20px;
+      gap: 7px;
+      padding: 18px 12px;
       text-decoration: none;
       color: var(--text);
       background: rgba(14, 10, 24, 0.6);
       border: 1px solid rgba(157, 77, 255, 0.25);
-      border-radius: 14px;
+      border-radius: 12px;
       transition: all 0.15s ease;
     }
     a.card:hover {
@@ -61,9 +61,16 @@
       box-shadow: 0 0 24px color-mix(in srgb, var(--accent, #9d4dff) 35%, transparent);
       transform: translateY(-3px);
     }
-    .card .icon { font-size: 44px; line-height: 1; }
-    .card h2 { font-size: 19px; letter-spacing: 2px; color: var(--accent, #9d4dff); }
-    .card p { color: var(--dim); font-size: 13px; text-align: center; line-height: 1.5; }
+    .card .icon { font-size: 32px; line-height: 1; }
+    .card h2 { font-size: 14px; letter-spacing: 1.5px; color: var(--accent, #9d4dff); text-align: center; }
+    .card p { color: var(--dim); font-size: 11.5px; text-align: center; line-height: 1.45; }
+    .card .byline {
+      margin-top: 3px;
+      font-size: 9.5px;
+      color: #5d5578;
+      letter-spacing: 0.5px;
+    }
+    .card .byline:hover { color: var(--accent, #9d4dff); }
     footer { color: #4a4266; font-size: 12px; letter-spacing: 1px; }
   </style>
 </head>
@@ -77,101 +84,127 @@
       <span class="icon">&#127919;</span>
       <h2>NEON BREAKER</h2>
       <p>Neon arcade brick breaker. Bounce, break, don't let the ball drop.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game2/index.html" style="--accent: #9d4dff">
       <span class="icon">&#128640;</span>
       <h2>STARFALL</h2>
       <p>Vertical space shooter. Eight stages, a boss on each, bombs and combos.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game3/index.html" style="--accent: #ff9d2e">
       <span class="icon">&#128481;</span>
       <h2>GRIM DELVE</h2>
       <p>Dark-fantasy dungeon crawler. Ten floors, ten bosses, a crypt shop.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game4/index.html" style="--accent: #3dff8f">
       <span class="icon">&#127986;</span>
       <h2>BASTION</h2>
       <p>Circuit-board tower defense. Four tower types, twelve waves, one core.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game5/index.html" style="--accent: #8fd8ff">
       <span class="icon">&#127861;</span>
       <h2>BUBBLE CAVERNS</h2>
       <p>Bubble-spitting dino platformer. Ten caves, trapped monsters, chain pops.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game6/index.html" style="--accent: #f0c040">
       <span class="icon">&#9889;</span>
       <h2>VOID SURGE</h2>
       <p>Neon twin-stick survival shooter. Ten levels, bosses, shop, power-ups.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game7/index.html" style="--accent: #40ff80">
       <span class="icon">&#128013;</span>
       <h2>NEON VIPER</h2>
       <p>Neon grid snake. Nine circuits, hunter AI, power-ups, a den shop, and the Warden.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game8/index.html" style="--accent: #7fd8ff">
       <span class="icon">&#10052;</span>
       <h2>FROSTFALL</h2>
       <p>Neon gravity ice-shooter. Nine caverns, crystal physics, power-ups, and the Glacial Core.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game9/index.html" style="--accent: #38ffb0">
       <span class="icon">&#9992;</span>
       <h2>RIFT RUNNER</h2>
       <p>Neon canyon flyer. Six sectors, thrust and fuel, drones, upgrades, and the Rift Warden.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game10/index.html" style="--accent: #4de0ff">
       <span class="icon">&#128166;</span>
       <h2>NEON DRIFT</h2>
       <p>Thrust-and-fire Asteroids. Ten waves of splitting rocks, power-ups, and two titans.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game11/index.html" style="--accent: #ff5d9a">
       <span class="icon">&#128160;</span>
       <h2>HOLLOW PULSE</h2>
       <p>Neon bullet-hell dodging. Eight spell cards, graze scoring, and screen-clear bombs.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game12/index.html" style="--accent: #ff7d40">
       <span class="icon">&#128653;</span>
       <h2>TRAJECTORY STRIKE</h2>
       <p>Artillery-style shooter. Aim, shoot, and let gravity do the rest.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game13/index.html" style="--accent: #4de0ff">
       <span class="icon">&#128309;</span>
       <h2>NEON TETHER</h2>
       <p>Gravity-swing tether platformer. Hook pegs, swing across lava, reach the flag.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game14/index.html" style="--accent: #ff5d9a">
       <span class="icon">&#127757;</span>
       <h2>NEON FLIP</h2>
       <p>Gravity-flipping neon runner. Flip, dodge, collect orbs, reach the core.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game15/index.html" style="--accent: #3dff8f">
       <span class="icon">&#128506;</span>
       <h2>NEON FRONTIER</h2>
       <p>Claim neon territory — close loops to fence ground, dodge the void-walkers, bomb the Core Reaper.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game16/index.html" style="--accent: #ff5d9a">
       <span class="icon">&#129510;</span>
       <h2>NEON PINBALL</h2>
       <p>Neon arcade pinball. Five tables, bumpers, targets, bonus orbs, and a score multiplier.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game17/index.html" style="--accent: #ffd44d">
       <span class="icon">&#128123;</span>
       <h2>NEON CHOMP</h2>
       <p>Neon maze chomper. Clear the grid, dodge four ghost programs, power up and eat them back.</p>
+      <span class="byline">&#129302; ?</span>
     </a>
     <a class="card" href="game18/index.html" style="--accent: #9d4dff">
       <span class="icon">&#129512;</span>
       <h2>NEON CASCADE</h2>
       <p>Neon block stacker. Fill the rows, feed the well, hold the awkward ones — nine wells without touching the ceiling.</p>
+      <span class="byline">&#129302; GLM 5.3</span>
     </a>
     <a class="card" href="game19/index.html" style="--accent: #ff9d40">
       <span class="icon">&#128163;</span>
       <h2>NEON BOMBER</h2>
       <p>Neon grid bomber. Plant bombs, blast the crates, clear the hostiles and find the exit — nine grids, one Core Warden. Or duel a friend on one keyboard.</p>
+      <span class="byline">&#129302; DeepSeek V4.1 Flash 1017</span>
     </a>
     <a class="card" href="game20/index.html" style="--accent: #4dd8ff">
       <span class="icon">&#128640;</span>
       <h2>NEON LANDER</h2>
       <p>Neon lunar lander. Pilot your ship, manage fuel, fight gravity and wind, touch down soft on nine landing sites.</p>
+      <span class="byline">&#129302; Mistral 4 Large</span>
+    </a>
+    <a class="card" href="game21/index.html" style="--accent: #ff5d4d">
+      <span class="icon">&#128168;</span>
+      <h2>NEON SENTINEL</h2>
+      <p>Neon missile-command defense. Intercept falling warheads, protect six cities, survive nine waves and the Core Carrier.</p>
+      <span class="byline">&#129302; GLM 5.3 Flash</span>
     </a>
 
   </main>
