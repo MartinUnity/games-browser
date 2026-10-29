@@ -878,7 +878,50 @@ async function main() {
   }
 
   // =====================================================================
-  // 10. the keep: warning, boss, win, minimap
+  // 10. cave mouths — each one introduces itself, once
+  // =====================================================================
+  if (want("caves")) {
+    console.log("\n== cave mouths");
+    if ((await S()).state !== "overworld") {   // earlier sections may leave us elsewhere
+      await page.click("#start-btn");
+      await wait(400);
+    }
+    const mouths = await page.evaluate(() => {
+      G.cavesSeen = {};
+      G.grace = 9999;                          // no encounter while we read messages
+      return { a: { x: CAVE.x, y: CAVE.y }, b: { x: CAVE2.x, y: CAVE2.y },
+               caveA: G.world[CAVE.y][CAVE.x] === TILE.CAVE, caveB: G.world[CAVE2.y][CAVE2.x] === TILE.CAVE };
+    });
+    check("both cave mouths are on the map", mouths.caveA && mouths.caveB,
+      `A=${mouths.caveA} B=${mouths.caveB}`);
+
+    const stepOn = (t) => page.evaluate(({ x, y }) => {
+      const sm = document.getElementById("status-message");
+      sm.textContent = ""; sm.classList.remove("visible");   // so "quiet" is measurable
+      G.state = "overworld"; G.combat = null; G.grace = 9999;
+      showOverlay("combat-overlay", false);
+      G.player.x = (x + 0.5) * CFG.TILE_SIZE; G.player.y = (y + 0.5) * CFG.TILE_SIZE;
+      G.lastTileX = x; G.lastTileY = y;
+      onEnterTile(x, y);
+      centerCamera();
+      return { msg: sm.textContent, seen: Object.keys(G.cavesSeen).length };
+    }, t);
+
+    const r1 = await stepOn(mouths.a);
+    check("the first cave announces itself", /cave/i.test(r1.msg), r1.msg);
+    const r2 = await stepOn(mouths.b);
+    check("the far cave announces itself too", /cave/i.test(r2.msg) && r2.seen === 2, r2.msg + " seen=" + r2.seen);
+    // another tile of the first cave's mouth: same cave, so it stays quiet
+    const r3 = await stepOn({ x: mouths.a.x + 1, y: mouths.a.y });
+    check("a cave you have already met stays quiet", r3.msg === "" && r3.seen === 2,
+      JSON.stringify(r3));
+    await page.evaluate(() => { G.cavesSeen = {}; });
+    const r4 = await stepOn(mouths.a);
+    check("a new hero hears the warning again", /cave/i.test(r4.msg) && r4.seen === 1, r4.msg + " seen=" + r4.seen);
+  }
+
+  // =====================================================================
+  // 11. the Dragon Keep
   // =====================================================================
   if (want("keep")) {
     console.log("\n== the Dragon Keep");
@@ -886,6 +929,29 @@ async function main() {
       await page.click("#start-btn");
       await wait(400);
     }
+    // first: what the gate says to a hero who is not ready for it
+    await page.evaluate(() => {
+      G.player.level = 3; G.player.maxHp = 44; G.player.hp = 44;
+      G.player.tiers = { weapon: 0, armor: 0 };
+      G.player.equipment.weapon = GEAR.weapons[0]; G.player.equipment.armor = GEAR.armors[0];
+      G.player.items.tonic = 0;
+      G.castleWarned = false; G.castleCleared = false; G.keepChallenge = false;
+      G.player.x = (CASTLE.x + 0.5) * 48; G.player.y = (CASTLE.y + 0.5) * 48;
+      G.lastTileX = CASTLE.x; G.lastTileY = CASTLE.y; G.grace = 999;
+      onEnterTile(CASTLE.x, CASTLE.y);
+      centerCamera(); updateHUD();
+    });
+    await wait(200);
+    const weakBlurb = await page.textContent("#keep-blurb");
+    check("the gate reads an unready hero his kit", /^Level 3, Wooden Staff and Cloth Garb, 0 tonics\./.test(weakBlurb), weakBlurb);
+    check("the gate says what he still lacks", /level 9/.test(weakBlurb) && /better steel/.test(weakBlurb) && /tonics/.test(weakBlurb), weakBlurb.slice(0, 160));
+    check("the unready gate is open but warns", (await V("keep-overlay")).display === "flex" && (await S()).state === "overworld");
+    await shot("keep-gate-unready");
+    await page.click("#keep-back");
+    await wait(200);
+    let weak = await S();
+    check("WALK AWAY closes the gate without a fight", weak.keepChallenge === false && (await V("keep-overlay")).display === "none" && weak.state === "overworld" && !weak.combat,
+      JSON.stringify({ k: weak.keepChallenge, overlay: (await V("keep-overlay")).display, state: weak.state }));
     await page.evaluate(() => {
       localStorage.clear();
       G.player.level = 11; G.player.maxHp = 92; G.player.hp = 92; G.player.atk = 29; G.player.def = 13;
@@ -899,8 +965,8 @@ async function main() {
     await page.keyboard.down("ArrowDown");
     await page.waitForFunction(() => G.keepChallenge || G.state === "combat", null, { timeout: 8000 }).catch(() => {});
     await wait(150);
-    const msg = await page.textContent("#status-message");
-    check("approaching the keep warns once", /Dragon Keep|gate/.test(msg), msg);
+    const msg = await page.evaluate(() => ({ warned: G.castleWarned, msg: document.getElementById("status-message").textContent }));
+    check("approaching the keep warns once", msg.warned === true && /Dragon Keep/i.test(msg.msg), JSON.stringify(msg));
     await page.keyboard.up("ArrowDown");
     let st = await S();
     check("stepping onto the keep does not start a fight", st.state === "overworld" && !st.combat, `${st.state} combat=${!!st.combat}`);
@@ -914,6 +980,16 @@ async function main() {
     await wait(250);
     st = await S();
     check("a movement key backs off from the gate", st.keepChallenge === false && (await V("keep-overlay")).display === "none", JSON.stringify({ k: st.keepChallenge, overlay: (await V("keep-overlay")).display, msg: await page.textContent("#status-message") }));
+
+    // ...and walking in the keep's sight radius again does not re-warn him
+    const rewarm = await page.evaluate(() => {
+      const sm = document.getElementById("status-message");
+      sm.textContent = ""; sm.classList.remove("visible");
+      G.grace = 999;
+      onEnterTile(CASTLE.x - 2, CASTLE.y - 2);   // in the radius, off the keep tiles
+      return { msg: sm.textContent, warned: G.castleWarned, state: G.state };
+    });
+    check("the keep warning is not repeated", rewarm.msg === "" && rewarm.warned === true && rewarm.state === "overworld", JSON.stringify(rewarm));
 
     // step back onto the gate and choose to fight with the button
     await page.evaluate(() => {
@@ -970,7 +1046,7 @@ async function main() {
   }
 
   // =====================================================================
-  // 11. death -> game over -> high score
+  // 12. death -> game over -> high score
   // =====================================================================
   if (want("death")) {
     console.log("\n== death");
@@ -1005,7 +1081,7 @@ async function main() {
   }
 
   // =====================================================================
-  // 12. 60 second soak: caches, frame times, error growth
+  // 13. 60 second soak: caches, frame times, error growth
   // =====================================================================
   if (want("soak")) {
     console.log("\n== 60s soak");
@@ -1079,7 +1155,7 @@ async function main() {
   }
 
   // =====================================================================
-  // 13. small-window combat layout (must be re-checked after any layout fix)
+  // 14. small-window combat layout (must be re-checked after any layout fix)
   // =====================================================================
   if (want("small")) {
     console.log("\n== combat layout at small window sizes");

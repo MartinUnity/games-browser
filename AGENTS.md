@@ -201,3 +201,7 @@ Script load order in `index.html` is always:
 - Procedural maps need an explicit connectivity pass: flood fill from the start,
   Dijkstra from each landmark to the nearest reachable tile, carve bridges or
   passes. Verify it over thousands of seeds, not by eye.
+- A status/toast element keeps its last text until something replaces it, so a
+  browser test that asserts "no message this time" must blank the element (and
+  its `visible` class) before the action, then read it back — plus a state
+  counter (`Object.keys(G.cavesSeen).length`) so the DOM read is not the only proof.

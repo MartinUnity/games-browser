@@ -167,7 +167,7 @@ the first line), so the numbers below cannot drift from the game:
 | Level 12, Flame Blade + Mirror Mail | 100% |
 
 Field fights are almost never lethal — the road charges you in HP, not in lives.
-Mean HP lost per winning fight without gear, L1 to L12: Slime 3-14%, Goblin 9-20%, Wolf 12-31%, Skeleton 14-52%, Zombie 32-67%, Orc 37-75%, Mimic 38-81%, and a cave Dragon 75-90%. That attrition is what the inn and the tonic seller are for; over a whole grind the sim drinks one tonic every 6 grass fights, every 2.4 forest fights, and about one per fight in the caves.
+Mean HP lost per winning fight without gear, L1 to L12: Slime 0-14% (nothing from L8 up), Goblin 9-20%, Wolf 12-31%, Skeleton 14-52%, Zombie 32-67%, Orc 37-75%, Mimic 38-81%, and a cave Dragon 75-90%. That attrition is what the inn and the tonic seller are for; over a whole grind the sim drinks one tonic every 6 grass fights, every 2.4 forest fights, and about one per fight in the caves.
 
 Where the EXP and gold come from:
 
@@ -181,6 +181,12 @@ Where the EXP and gold come from:
 The full gear ladder costs 1890 gold, mid gear (Long Sword + Chain Mail) 500, so
 a level-9 hero who has been paying for inns and tonics has to choose between the
 good steel and being well stocked. That choice is the mid game.
+
+`tools/play.js` is a different kind of probe: a bot that drives the real game
+headlessly (walk, fight, shop, boss). Its last 100-seed sweep (`node
+tools/play.js`) won 36 runs, died in 24 and hit its step cap in 40, at mean level
+8.4, 78 kills and score 2032. Read that as the bot's policy limits — it only
+pushes on a fully-stocked level-9 hero — not as a statement about player balance.
 
 ### Saving
 

@@ -27,9 +27,12 @@ const G = {
 
   currentTown: null,
   inCastle: false,
+  lastTileX: 0,          // tile the hero last stood on (set before the loop runs)
+  lastTileY: 0,
   keepChallenge: false,
   castleWarned: false,
   castleCleared: false,
+  cavesSeen: {},
   grace: 0,
   steps: 0,
   kills: 0,
@@ -198,9 +201,14 @@ function onEnterTile(tx, ty) {
     return;
   }
 
-  if (tile === TILE.CAVE && !G.caveAnnounced) {
-    G.caveAnnounced = true;
-    showStatusMessage("A dark cave yawns open — monsters lurk within.");
+  if (tile === TILE.CAVE) {
+    // each cave mouth introduces itself once, not just the first one you find
+    const cave = CAVES.find((c) => Math.abs(tx - c.x) <= 1 && c.y - 1 <= ty && ty <= c.y);
+    const key = cave ? cave.x + "," + cave.y : tx + "," + ty;
+    if (!G.cavesSeen[key]) {
+      G.cavesSeen[key] = true;
+      showStatusMessage("A dark cave yawns open — monsters lurk within.");
+    }
   }
 
   // Warn once when the hero first comes within sight of the keep
@@ -704,7 +712,7 @@ function loadGame() {
   G.castleCleared = !!data.castleCleared;
   G.castleWarned = false;
   G.keepChallenge = false;
-  G.caveAnnounced = false;
+  G.cavesSeen = {};
   G.currentTown = null;
   G.inCastle = false;
   G.combat = null;
@@ -777,7 +785,7 @@ function startGame() {
   G.currentTown = TOWNS[0].name;   // the hero starts at home, no popup
   G.inCastle = false;
   G.keepChallenge = false;
-  G.caveAnnounced = false;
+  G.cavesSeen = {};
   G.castleWarned = false;
   G.castleCleared = false;
   G.steps = 0;

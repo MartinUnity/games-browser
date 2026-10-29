@@ -145,6 +145,7 @@ const TOWNS = [
 const CASTLE = { x: 36, y: 28, name: "Dragon Keep" };
 const CAVE = { x: 5, y: 6 };
 const CAVE2 = { x: 25, y: 25 };
+const CAVES = [CAVE, CAVE2];
 
 // Build a deterministic world from a seed. Returns a grid of TILE values.
 function generateWorld(seed = 42) {
@@ -246,7 +247,7 @@ function generateWorld(seed = 42) {
   }
 
   // Cave entrances
-  for (const c of [CAVE, CAVE2]) {
+  for (const c of CAVES) {
     for (let dy = -1; dy <= 0; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         const nx = c.x + dx, ny = c.y + dy;
@@ -297,7 +298,7 @@ function carveConnections(map) {
     return seen;
   };
 
-  for (const target of [...TOWNS.slice(1), CAVE, CAVE2, CASTLE]) {
+  for (const target of [...TOWNS.slice(1), ...CAVES, CASTLE]) {
     const reached = reachableFrom(TOWNS[0].x, TOWNS[0].y);
     if (reached.has(target.y * WW + target.x)) continue;
 
