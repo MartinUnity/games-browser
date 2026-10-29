@@ -1,16 +1,20 @@
-# Asset Sources for Dragon Quest (game23)
+# Asset Sources for Dragon's Bane (game23)
 
 This document lists free/open-source CC0 assets that can be used to enhance the game's visuals and audio.
 
 ## Current State
 
 The game currently uses **procedural graphics**:
-- Simple colored tiles with patterns generated via canvas
-- Diamond-shaped player sprite
-- Circular monster sprites in combat
-- Minimap with color-coded terrain
+- Colored tiles with deterministic per-tile patterns painted on canvas
+  (grass blades, water ripples, tree canopies, crags, houses, battlements,
+  plank bridges, road cobbles)
+- A drawn hero: cape, tunic, helmet, sword, walk bob and a step track
+- Twelve hand-coded monster shapes in the battle arena (blob, goblin, skull,
+  brute, beast, spider, chest, ghost, imp, dragon)
+- Minimap with color-coded terrain, towns, the keep and your position
 
-This works perfectly for a prototype and is fully functional.
+All of it is cached: the whole world is pre-painted once per seed into an
+offscreen canvas and blitted per frame.
 
 ## Recommended Asset Packs (CC0 / Public Domain)
 

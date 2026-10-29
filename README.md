@@ -30,7 +30,7 @@ landing page).
 | **Neon Lander** | [`game20/`](game20/) | Neon lunar lander — 9 landing sites, fuel management, gravity, wind, moving pads |
 | **Neon Sentinel** | [`game21/`](game21/) | Neon missile-command defense — 9 waves, MIRVs, dodging seekers, smart bombs, the Core Carrier |
 | **Neon Rink** | [`game22/`](game22/) | Neon air hockey — 9-rival ladder, ice currents, golden-goal overtime, 2-player versus |
-| **Dragon Quest** | [`game23/`](game23/) | Open-world RPG — tile-based exploration, turn-based combat, leveling, towns, monsters |
+| **Dragon's Bane** | [`game23/`](game23/) | Open-world RPG — seeded tile world, turn-based combat, leveling, inns and a gear shop, caves, tiered monsters, a scaling Dragon Lord |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level

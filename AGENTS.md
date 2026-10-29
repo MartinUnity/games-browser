@@ -41,7 +41,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 20 | Neon Lander | neon lunar lander (physics, fuel, wind, moving pads) |
 | 21 | Neon Sentinel | neon missile-command defense (interceptors, cities, MIRVs, seekers, boss carrier) |
 | 22 | Neon Rink | neon air hockey (mallet/puck, nine-rival ladder, ice perks, golden goal, 2-player versus) |
-| 23 | Dragon Quest | open-world RPG (tile-based exploration, turn-based combat, leveling, towns, monsters) |
+| 23 | Dragon's Bane | open-world RPG (seeded tile world, turn-based combat, leveling, towns with inn + gear shop, tonics, caves, tiered monsters, scaling Dragon Lord boss) |
 
 New games go here as the next free number.
 
@@ -67,7 +67,7 @@ New games go here as the next free number.
 |---|---|
 | `index.html` | Page shell, HUD + menu overlays, script tags |
 | `style.css` | Theme, responsive scaling of the stage (exception: game6 uses an inline `<style>` block) |
-| `<data>.js` | Tuning constants / level definitions (`levels.js`, `stages.js`, `floors.js`, `waves.js`, `sectors.js`, `spells.js`, `rivals.js`, …) |
+| `<data>.js` | Tuning constants / level definitions (`levels.js`, `stages.js`, `floors.js`, `waves.js`, `sectors.js`, `spells.js`, `rivals.js`, `world.js`, …) |
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (reads shared state, no game logic) |
 | `game.js` | State, update loop, AI, collisions, input, UI wiring |
@@ -107,6 +107,10 @@ Script load order in `index.html` is always:
 
 - Syntax-check JS with `node --check <file>` after edits.
 - No test suite; verify by opening `gameN/index.html` in a browser.
+- `game23/tools/` holds node dev harnesses for that game (not loaded by the
+  game itself): `smoke.js` plays a whole run against stubbed DOM/canvas/
+  localStorage, `combat-sim.js` Monte-Carlos the balance from the real
+  `world.js` data, `play.js` is a slower walking bot. Run them from `game23/`.
 
 ## Lessons (learned building game6; details in `game6/`)
 

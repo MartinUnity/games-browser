@@ -1,163 +1,245 @@
-# Dragon Quest
+# Dragon's Bane
 
-A classic open-world RPG adventure for the browser, inspired by the early Dragon Quest games. Explore a vast tile-based world, encounter monsters in random battles, gain experience, level up, and grow stronger. Visit towns to heal, discover caves and castles, and become the ultimate hero.
+An open-world RPG in the spirit of the early console classics (the original
+Dragon Quest is the touchstone): a tile world you walk across freely, random
+encounters, turn-based combat, EXP and levels, towns with an inn and a
+merchant, and one Dragon Lord waiting at the far corner of the map.
+
+Everything is procedural — tiles, hero, monsters and SFX are drawn and
+synthesized in code, so there are no binary art assets to ship. See
+[`ASSETS.md`](ASSETS.md) if you want to drop in a real CC0 tileset later.
 
 ## Run
 
-Just open `index.html` in any modern browser.
-
-No server, no install, works offline. If you prefer a local server:
+Open `index.html` in a browser — no server, no build step, works from `file://`.
 
 ```sh
 cd game23
-python3 -m http.server 8080
-# -> http://localhost:8080
+python3 -m http.server 8080   # -> http://localhost:8080
 ```
 
 ## Controls
 
-| Input | Action |
+| Key | Action |
 |---|---|
-| `Arrow Keys` / `WASD` | Move around the world |
-| `P` or `Esc` | Pause / resume |
+| `Arrows` / `WASD` | Walk (roads are faster, forests slower) |
+| `H` | Drink a tonic (out of combat) |
+| `Space` / `A` / `Enter` | Attack (in combat) |
+| `T` | Drink a tonic (in combat — costs you the turn) |
+| `F` | Flee (in combat — not from the Dragon Lord) |
+| `Enter` / `Esc` | Leave town |
+| `Q` | Save / load menu |
+| `P` / `Esc` | Pause / resume |
 | `M` | Mute / unmute |
-| `S` | Open save menu |
-| House button (top-right) | Back to the game menu |
 
-### Combat Controls
-| Input | Action |
-|---|---|
-| `ATTACK` button | Attack the monster |
-| `FLEE` button | Attempt to escape from battle |
-
-### Town Controls
-| Input | Action |
-|---|---|
-| `HEAL` button | Restore HP (costs 50% of max HP in gold) |
-| `LEAVE TOWN` button | Return to the world map |
+Every key also has a button (`SAVE`, `MUTE`, `ATTACK`, `TONIC`, `FLEE`, inn and
+shop buttons), and the house icon returns to the game menu. On the menu screen
+`Enter` starts a new game, and `CONTINUE` is disabled while no save exists.
 
 ## Gameplay
 
-### World Exploration
-- The world is a large tile-based map with various terrains: grass, forests, water, mountains, roads, bridges, towns, caves, and castles.
-- Different terrains have different movement costs and encounter rates.
-- Forests and caves have higher encounter rates, while towns and castles are safe from random battles.
-- Roads allow faster travel with reduced encounter rates.
+### The world
+
+- 40 x 30 tiles at 48 px (1920 x 1440 px), scrolling camera clamped to the map,
+  generated from a random seed with a deterministic PRNG — a save stores its
+  seed and rebuilds the same land.
+- Terrain: grass, forest, water, mountain, road, bridge, town, cave, castle.
+  Water and mountains block you; roads speed you up, forests slow you down.
+- Lakes get a bridge through them and the towns are joined by roads, so every
+  seed stays walkable from end to end.
+- A minimap in the top-right shows the whole world, the towns, the keep and you.
+
+| Terrain | Move cost | Encounter rate |
+|---|---|---|
+| Grass | 1.0 | 1.0x |
+| Road | 0.75 (fast) | 0.5x |
+| Bridge | 1.0 | 0.6x |
+| Forest | 1.4 (slow) | 1.6x |
+| Cave | 1.0 | 2.2x |
+| Town / Castle | 1.0 | none |
+| Water / Mountain | impassable | none |
+
+Battles roll per tile entered (4.5% base on grass, scaled by the terrain's
+danger weight), and you get three safe steps of grace after each fight so you
+can walk away. Monsters are tiered 1-5 and only monsters at most one tier above
+your level can appear, so a level-1 wanderer meets Slimes but never a Mimic.
+
+### Places
+
+| Place | Tiles | Notes |
+|---|---|---|
+| Start Town | (20, 15) | Where the hero begins |
+| River Town | (9, 9) | North-west, up the road |
+| Mountain Hamlet | (30, 5) | One-house hamlet in the north |
+| Forest Keep | (6, 22) | South-west, through the trees |
+| Southport | (33, 22) | South-east port town |
+| Cave mouths | (5, 6), (25, 25) | Highest encounter rates, toughest tables |
+| **Dragon Keep** | (36, 28) | The Dragon Lord — approach and he comes out |
+
+Towns are safe and open a panel with your stats and five actions. Nothing in
+town is free — that is what gold is for:
+
+| Action | Cost | Effect |
+|---|---|---|
+| INN · REST n g | `8 + 6 × level` | full HP |
+| TONIC n g | `10 + 4 × level` | one tonic; heals 45% of max HP, usable in battle |
+| WEAPON: … | 90 / 260 / 620 | Short Sword +4, Long Sword +8, Flame Blade +13 ATK |
+| ARMOR: … | 80 / 240 / 600 | Leather Coat +3, Chain Mail +6, Mirror Mail +10 DEF |
+| LEAVE TOWN | — | back to the road |
+
+Each shop only offers the *next* tier up, and buttons grey out when you cannot
+pay. Caves announce themselves once; the keep warns you the first time you come
+into sight of it.
 
 ### Combat
-- Battles are turn-based: you attack, then the monster attacks.
-- Damage is calculated as: `Attack - (Defense / 2)` (minimum 1 damage)
-- You can attempt to flee from battle with a 70% success rate.
-- Defeating monsters grants EXP and gold.
 
-### Stats and Progression
-- **Level**: Start at level 1, gain levels by earning EXP.
-- **HP**: Health points. Restored fully when entering towns or leveling up.
-- **Attack**: Determines damage dealt in combat.
-- **Defense**: Reduces damage taken from enemy attacks.
-- **Gold**: Currency earned from defeating monsters. Used for healing in towns.
-- **EXP**: Experience points. Fill the EXP bar to level up.
+Turn-based, one hero against one monster, drawn on the canvas with a DOM
+command panel along the bottom. Damage numbers, MISS and LEVEL UP float over
+the fighters.
 
-### Level Up
-Each level up grants:
-- +5 Max HP (and full heal)
-- +2 Attack
-- +1 Defense
-- EXP requirement increases by 50% each level
+- Hero damage: `max(1, ATK + weapon bonus - floor(monster DEF / 2) + 0..2)`
+- Monster damage: `max(1, monster ATK - floor((DEF + armour bonus) / 2) + 0..2)`
+- 8% chance to dodge each incoming blow
+- Tonic: heals 45% of max HP and costs you a turn
+- Flee: 70% success; failing costs you the turn. The Dragon Lord refuses it.
+- Victory grants EXP and gold; death is game over (score board, then a new hero)
 
-### Terrain Types
+### Monsters
 
-| Terrain | Encounter Rate | Movement Speed |
-|---|---|---|
-| Grass | Normal | Normal |
-| Forest | High | Slow |
-| Water | None | Impassable |
-| Mountain | None | Impassable |
-| Town | Very Low | Normal |
-| Castle | None | Normal |
-| Cave | Very High | Normal |
-| Bridge | Low | Normal |
-| Road | Low | Fast |
+Base stats, before the `+12%` scaling per hero level above 1. Encounter tables
+differ per terrain (grass / forest / cave / road / bridge).
 
-### Monster Types
+| Monster | Tier | HP | ATK | DEF | EXP | Gold | Where |
+|---|---|---|---|---|---|---|---|
+| Slime | 1 | 12 | 5 | 1 | 8 | 5 | grass, road |
+| Spider | 1 | 14 | 6 | 1 | 11 | 6 | grass, forest |
+| Ghoul | 1 | 17 | 7 | 2 | 14 | 8 | grass, cave |
+| Goblin | 2 | 16 | 7 | 2 | 13 | 9 | grass, road, forest |
+| Imp | 2 | 13 | 9 | 1 | 16 | 11 | forest, bridge |
+| Wolf | 2 | 18 | 8 | 2 | 15 | 10 | grass, forest, road, bridge |
+| Skeleton | 3 | 20 | 9 | 4 | 19 | 13 | road, cave, bridge |
+| Zombie | 3 | 24 | 10 | 5 | 21 | 12 | cave |
+| Mimic | 4 | 30 | 11 | 5 | 34 | 26 | cave, bridge |
+| Orc | 4 | 27 | 11 | 4 | 26 | 17 | forest, cave |
+| Dragon | 5 | 45 | 11 | 6 | 200 | 130 | caves only — ~6% of cave fights, and never before level 4 |
 
-| Monster | HP | Attack | Defense | EXP | Gold |
-|---|---|---|---|---|---|
-| Slime | 12 | 4 | 1 | 8 | 5 |
-| Goblin | 15 | 6 | 2 | 12 | 8 |
-| Skeleton | 20 | 8 | 4 | 18 | 12 |
-| Orc | 25 | 10 | 3 | 25 | 15 |
-| Wolf | 18 | 7 | 2 | 15 | 10 |
-| Dragon | 50 | 15 | 8 | 100 | 50 |
-| Zombie | 22 | 9 | 5 | 20 | 12 |
-| Spider | 14 | 5 | 1 | 10 | 6 |
-| Mimic | 28 | 12 | 6 | 30 | 20 |
-| Ghoul | 16 | 6 | 2 | 14 | 8 |
+The **Dragon Lord** is a separate formula, not a multiplied Dragon:
+`100 + 14 × level` HP, `11 + level` ATK, `5 + 0.5 × level` DEF, with
+`380 + 30 × level` EXP and `260 + 25 × level` gold. He scales with you, so the
+fight is decided by your levels and your gear rather than by luck.
 
-Monster stats scale with your level (10% increase per level).
+### Growing stronger
 
-### Towns
-- **Start Town** (20, 15): Your starting location
-- **River Town** (10, 8): A small riverside village
-- **Mountain Village** (30, 5): A town nestled in the mountains
-- **Forest Keep** (5, 20): A fortified town in the forest
-- **Castle Town** (35, 25): Near the grand castle
+Level up when the EXP bar fills (40 first, then x1.45 each time):
+`+6 max HP` (with a full heal), `+2 ATK`, `+1 DEF`. The HUD shows your armour
+and weapon (`MAIL / L.SWORD`), and the hero sprite actually changes: the tunic
+turns to leather, chain and mirror mail, pauldrons appear, and the blade grows
+and glows with its tier.
 
-Entering a town fully restores your HP.
+Score is `level × 100 + gold + kills × 8`, plus `1000` for slaying the Dragon
+Lord. The top ten scores are kept with three-letter initials.
 
-### Save System
-- Game automatically saves your progress
-- Use the save menu (press S) to manually save
-- High scores are tracked based on your level and gold
+### Balance (Monte-Carlo over the real formulas)
+
+Winning at the keep is a function of preparation. `tools/combat-sim.js` loads the
+real monster tables, tier gate, gear and boss formula straight out of `world.js`,
+so the numbers below cannot drift from the game:
+
+| Hero at the keep (full HP) | Win rate |
+|---|---|
+| Level 8, no gear | 0% |
+| Level 8, Short Sword + Leather Coat | 2% |
+| Level 9, Short Sword + Leather Coat + 1 tonic | 32% |
+| Level 9, Long Sword + Chain Mail + 2 tonics | 100% |
+| Level 10, Long Sword + Chain Mail, no tonics | 43% |
+| Level 10, Flame Blade + Mirror Mail | 100% |
+| Level 12, Flame Blade + Mirror Mail | 100% |
+
+Field fights are almost never lethal — the road charges you in HP, not in lives.
+Mean HP lost per fight without gear: Slime 3-14%, Goblin 9-20%, Wolf 12-30%,
+Skeleton 14-52%, Zombie 32-68%, Orc 37-75%, Mimic 38-81%. That attrition is what
+the inn and the tonic seller are for; a grass grind spends about one tonic every
+three or four fights.
+
+Where the EXP and gold come from:
+
+| Grinding here | EXP / kill | Gold / kill | Fights to L8 |
+|---|---|---|---|
+| Grass | 14 | 9 | 64 |
+| Road | 18 | 12 | — |
+| Forest | 25 | 16 | 51 |
+| Cave | 56 | 39 | 36 — but a Dragon waits in ~6% of those fights |
+
+The full gear ladder costs 1890 gold, mid gear (Long Sword + Chain Mail) 500, so
+a level-9 hero who has been paying for inns and tonics has to choose between the
+good steel and being well stocked. That choice is the mid game.
+
+### Saving
+
+`Q` (or the SAVE button) opens the journey menu: one slot, overwritten on save,
+holding the world seed, position, stats, gold, EXP, gear and gear tiers, tonics,
+step and kill counts, whether the keep was cleared, and a timestamp. The menu
+screen's `CONTINUE` resumes it. Saves and high scores live in `localStorage`
+(`dragons-bane-save-v2`, `dragons-bane-highscores-v2`), format version 3 — the
+player object also carries empty `spells` / `mp` fields and free equipment
+slots so future systems can be added without breaking old saves.
 
 ## Features
 
-- Large open world (40x30 tiles) with procedural generation
-- 9 different monster types with scaling difficulty
-- Turn-based combat system
-- 5 towns to discover and heal at
-- Special locations: caves and castle
-- EXP and leveling system
-- Gold collection and spending
-- Minimap showing the entire world
-- Save/load system using localStorage
-- High score board
-- CC0 music tracks (shared with other games)
-- Live-synthesized Web Audio SFX
+- 40x30 seeded, procedurally generated open world with roads, bridges and
+  guaranteed town-to-keep connectivity
+- Free walking with per-axis collision, terrain speed costs and a follow camera
+- Random encounters weighted per terrain and gated by monster tier, with
+  post-fight grace steps
+- Turn-based combat with damage variance, dodge, flee, tonics, hurt flashes,
+  screen shake, floating damage numbers and a scrolling battle log
+- 11 monster types with hand-drawn canvas sprites (slime, goblin, skeleton,
+  brute, beast, spider, chest/mimic, ghost, imp, dragon)
+- Five towns with an inn, a tonic seller and a tiered weapon/armour merchant;
+  gear shows up on the hero sprite and in the HUD
+- Two cave dungeons with their own tables, plus the Dragon Keep boss
+- EXP curve, levels, gold, HUD with HP and EXP bars, cached minimap
+- Persistent single save + top-10 high scores in localStorage
+- Win condition, game-over screen, pause menu, mute
+- Shared CC0 music, live-synthesized Web Audio SFX, all procedural art
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page structure, HUD and menu overlays |
-| `style.css` | RPG theme and responsive scaling |
-| `world.js` | World generation, tile definitions, monster definitions, encounter tables |
-| `audio.js` | Music player, procedural SFX, save/load system |
-| `render.js` | Canvas rendering (world, player, combat, minimap) |
-| `game.js` | Game state, world navigation, combat system, input, UI wiring |
-| `../assets/audio/` | CC0 music tracks (shared) |
+| `index.html` | Page shell, HUD, combat/town/save/pause/menu overlays |
+| `style.css` | RPG theme, stage scaling, HUD + overlay styling |
+| `world.js` | `CFG`, tiles, `GEAR`, monster definitions and tiers, encounter tables, towns/keep/caves, `generateWorld(seed)` |
+| `audio.js` | MP3 music wrapper, Web Audio SFX, `SaveSystem` (save + high scores) |
+| `render.js` | World cache and tile painting, hero (gear-aware), combat arena, monsters, minimap, effects |
+| `game.js` | State machine, movement, encounters, combat, shops, saving, input, loop |
+| `ASSETS.md` | CC0 asset packs and how to wire them in |
+| `tools/smoke.js` | headless smoke test — stubs DOM/canvas/localStorage and plays a run |
+| `tools/combat-sim.js` | Monte-Carlo balance probe, reads the real `world.js` data |
+| `tools/play.js` | scripted walk-and-fight bot (slow and currently unreliable, kept for reference) |
+| `../assets/audio/` | Shared CC0 music tracks |
+
+Script load order: `world.js`, `audio.js`, `render.js`, `game.js`.
 
 ## Credits
 
-Background music from the [OpenGameArt / Liberated Pixel Cup archive](https://lpc.opengameart.org), all released as **CC0** (public domain):
+Music is CC0 from the
+[OpenGameArt / Liberated Pixel Cup archive](https://lpc.opengameart.org), shared
+with the other games in this repo:
+`../assets/audio/menu.mp3` (menu), `../assets/audio/dungeon.mp3` (overworld),
+`../assets/audio/boss.mp3` (battle). All sound effects are synthesized live
+with Web Audio; all art is drawn procedurally in canvas.
 
-- Menu — "Dark Shrine Loop" by **qubodup**
-- Overworld — "Chip Bit Danger" by **Sudocolon**
-- Battle — "Kuno Boss" by **Mopz**
+## Future expansion ideas
 
-Attribution is optional but appreciated.
+The scaffolding (equipment slots, `spells` / `mp` fields, per-terrain tables,
+monster tiers, save versioning) is deliberately in place for:
 
-## Future Expansion Ideas
-
-The game is designed with expansion in mind. Future additions could include:
-
-- **Equipment System**: Weapons, armor, helmets, shields with various stats
-- **Magic System**: MP, spells (heal, fire, ice, etc.)
-- **Inventory**: Items, potions, scrolls
-- **Quests**: NPCs with quests to complete
-- **Dungeons**: Multi-level dungeons with bosses
-- **Day/Night Cycle**: Different monsters at different times
-- **Weather**: Affects encounters and movement
-- **Mounts**: Faster travel
-- **Classes**: Different character classes with unique abilities
-- **Party System**: Multiple characters in your party
+- **Magic** — MP, a spell list, and a `CAST` command; the fields already save
+- **More slots** — helmets and shields; `defBonus` already sums every equipped
+  slot, so a new column in `GEAR` is enough
+- **Chests and dungeons** — the Mimic and the cave Dragon show the tables can
+  carry real danger; the two cave tiles are ready to become multi-floor interiors
+- **NPCs & quests** — talkable villagers, fetch/kill quests, a quest log
+- **Day/night and weather** — terrain- and time-modified encounter tables
+- **More bosses** — cave mini-bosses, and a score for each one slain

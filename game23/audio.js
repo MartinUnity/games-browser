@@ -1,4 +1,4 @@
-// DRAGON QUEST STYLE RPG - game23
+// DRAGON'S BANE - game23 (open-world RPG)
 // Music player, Web Audio SFX, save/load system
 
 const Music = (() => {
@@ -211,9 +211,9 @@ function setAllMuted(m) { Music.setMuted(m); Audio.setMuted(m); }
 
 // High scores and save game system
 const SaveSystem = {
-  SAVE_KEY: "dragon-quest-save-v1",
-  HIGHSCORE_KEY: "dragon-quest-highscores-v1",
-  MAX_SAVES: 3,
+  SAVE_KEY: "dragons-bane-save-v2",
+  HIGHSCORE_KEY: "dragons-bane-highscores-v2",
+  MAX_SAVES: 1,
   MAX_HIGHSCORES: 10,
   
   // Save current game state

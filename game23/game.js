@@ -1,873 +1,956 @@
-// DRAGON QUEST STYLE RPG - game23
-// State, update loop, combat, world navigation, input, UI wiring
+// DRAGON'S BANE - game23 (open-world RPG)
+// State, update loop, world navigation, turn-based combat, input, UI wiring
 
 const SFX = Audio.sfx;
 const $ = (id) => document.getElementById(id);
 const W = CFG.W, H = CFG.H;
-const TILE_SIZE = CFG.TILE_SIZE;
+const TS = CFG.TILE_SIZE;
 
 const G = {
-  state: "menu",       // menu | overworld | combat | town | save | over | win
+  state: "menu",        // menu | overworld | combat | town | save | over | win
   paused: false,
   muted: false,
   t: 0,
-  
-  // World
+
   world: null,
+  seed: 0,
   cameraX: 0,
   cameraY: 0,
-  
-  // Player
+  shake: 0,
+
   player: null,
-  
-  // Combat
   combat: null,
-  
-  // Encounter
+  keys: {},
+
   encounterFlash: 0,
-  
-  // Popups
   popups: [],
-  
-  // Status message
-  statusMessage: null,
-  statusMessageTimer: 0,
-  
-  // Town
+
   currentTown: null,
-  
-  // Save
-  saveSlots: [],
+  inCastle: false,
+  castleWarned: false,
+  castleCleared: false,
+  grace: 0,
+  steps: 0,
+  kills: 0,
+  seenIntro: false,
 };
 
-// Screen visibility
-const SCREENS = ["menu", "over", "win", "save-overlay", "name-input-overlay"];
+const SCREENS = ["menu", "over", "win", "save-overlay", "pause-overlay"];
 
 function showScreen(name) {
   for (const id of SCREENS) {
     const el = $(id);
     if (el) el.style.display = name === id ? "flex" : "none";
   }
-  // Hide overlays
-  const overlays = ["combat-overlay", "town-overlay"];
-  for (const id of overlays) {
-    const el = $(id);
-    if (el) el.classList.remove("visible");
-  }
+}
+
+function showOverlay(id, on) {
+  const el = $(id);
+  if (el) el.classList.toggle("visible", !!on);
 }
 
 // ---------- Effects ----------
 
 function addPopup(x, y, text, color) {
-  G.popups.push({ x, y, text, color, t: 1.0 });
+  G.popups.push({ x, y, text, color: color || "#ffffff", t: 1.1 });
+  if (G.popups.length > 24) G.popups.shift();
 }
 
-function showStatusMessage(text, duration = 2000) {
-  G.statusMessage = text;
-  G.statusMessageTimer = duration / 1000;
+let statusTimer = null;
+function showStatusMessage(text, duration = 2200) {
   const el = $("status-message");
-  if (el) {
-    el.textContent = text;
-    el.classList.add("visible");
-    setTimeout(() => {
-      if (el) el.classList.remove("visible");
-    }, duration);
-  }
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("visible");
+  // restart the CSS animation
+  void el.offsetWidth;
+  el.classList.add("visible");
+  if (statusTimer) clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => el.classList.remove("visible"), duration);
 }
 
-// ---------- World Setup ----------
+// ---------- World / player setup ----------
 
-function generateWorld() {
-  G.world = generateWorld(42); // Use seed 42 for deterministic world
-  
-  // Initialize player
-  G.player = {
-    x: CFG.START_X * TILE_SIZE + TILE_SIZE/2,
-    y: CFG.START_Y * TILE_SIZE + TILE_SIZE/2,
-    worldX: CFG.START_X,
-    worldY: CFG.START_Y,
-    vx: 0,
-    vy: 0,
+function newPlayer() {
+  return {
+    x: (CFG_START.x + 0.5) * TS,
+    y: (CFG_START.y + 0.5) * TS,
     speed: CFG.PLAYER_SPEED,
-    direction: null,
-    
-    // Stats
+    dir: "down",
+
     level: 1,
     exp: 0,
-    expToLevel: 50,
+    expToLevel: 40,
     hp: CFG.PLAYER_BASE_HP,
     maxHp: CFG.PLAYER_BASE_HP,
     atk: CFG.PLAYER_BASE_ATK,
     def: CFG.PLAYER_BASE_DEF,
     gold: 0,
-    
-    // Position tracking
-    lastTileX: CFG.START_X,
-    lastTileY: CFG.START_Y,
-    
-    // Equipment slots (for future expansion)
-    equipment: {
-      weapon: null,
-      armor: null,
-      helmet: null,
-      shield: null,
-    },
-    
-    // Spells (for future expansion)
+
+    // Gear and pack — the framework grows from here
+    equipment: { weapon: GEAR.weapons[0], armor: GEAR.armors[0], helmet: null, shield: null },
+    tiers: { weapon: 0, armor: 0 },
+    items: { tonic: 1 },
     spells: [],
     mp: 0,
     maxMp: 0,
   };
-  
-  // Center camera on player
-  G.cameraX = G.player.x - W/2;
-  G.cameraY = G.player.y - H/2;
-  
-  // Clamp camera to world bounds
-  clampCamera();
+}
+
+const CFG_START = { x: TOWNS[0].x, y: TOWNS[0].y };
+
+function playerTile() {
+  return { x: Math.floor(G.player.x / TS), y: Math.floor(G.player.y / TS) };
+}
+
+function tileAtTile(tx, ty) {
+  if (!G.world) return TILE.GRASS;
+  if (ty < 0 || ty >= G.world.length || tx < 0 || tx >= G.world[0].length) return TILE.MOUNTAIN;
+  return G.world[ty][tx];
+}
+
+// Walkability of a world pixel position (uses the hero's footprint, not just the centre)
+function walkable(px, py) {
+  const r = TS * 0.3;
+  const pts = [[px - r, py - r], [px + r, py - r], [px - r, py + r], [px + r, py + r]];
+  for (const [x, y] of pts) {
+    if (!isPassable(tileAtTile(Math.floor(x / TS), Math.floor(y / TS)))) return false;
+  }
+  return true;
 }
 
 function clampCamera() {
-  const worldW = G.world[0].length * TILE_SIZE;
-  const worldH = G.world.length * TILE_SIZE;
-  
+  const worldW = G.world[0].length * TS;
+  const worldH = G.world.length * TS;
   G.cameraX = Math.max(0, Math.min(G.cameraX, worldW - W));
   G.cameraY = Math.max(0, Math.min(G.cameraY, worldH - H));
 }
 
-function getTileAt(worldX, worldY) {
-  if (!G.world) return TILE.GRASS;
-  const x = Math.floor(worldX);
-  const y = Math.floor(worldY);
-  if (x >= 0 && x < G.world[0].length && y >= 0 && y < G.world.length) {
-    return G.world[y][x];
-  }
-  return TILE.GRASS;
+function centerCamera() {
+  G.cameraX = G.player.x - W / 2;
+  G.cameraY = G.player.y - H / 2;
+  clampCamera();
 }
 
-function getTileCost(worldX, worldY) {
-  const tile = getTileAt(worldX, worldY);
-  return TILE_DEFS[tile].moveCost;
+function buildWorld(seed) {
+  G.seed = seed;
+  G.world = generateWorld(seed);
 }
 
 // ---------- Movement ----------
 
-function movePlayer(dx, dy) {
-  if (G.state !== "overworld" || G.paused) return;
-  
-  const newX = G.player.x + dx * G.player.speed * 0.016;
-  const newY = G.player.y + dy * G.player.speed * 0.016;
-  
-  const newWorldX = newX / TILE_SIZE;
-  const newWorldY = newY / TILE_SIZE;
-  
-  // Check if new position is valid
-  const tile = getTileAt(newWorldX, newWorldY);
-  if (!isPassable(tile)) {
-    // Try to slide along walls
-    if (dx !== 0 && getTileAt(newWorldX, G.player.worldY) === tile) {
-      // Can't move horizontally
-      dx = 0;
-    }
-    if (dy !== 0 && getTileAt(G.player.worldX, newWorldY) === tile) {
-      // Can't move vertically
-      dy = 0;
-    }
-    
-    if (dx === 0 && dy === 0) {
-      // Completely blocked
-      return false;
-    }
+function updateOverworld(dt) {
+  const p = G.player;
+  const k = G.keys;
+
+  let dx = 0, dy = 0;
+  if (k.ArrowUp || k.KeyW) dy -= 1;
+  if (k.ArrowDown || k.KeyS) dy += 1;
+  if (k.ArrowLeft || k.KeyA) dx -= 1;
+  if (k.ArrowRight || k.KeyD) dx += 1;
+
+  if (!dx && !dy) return;
+
+  const len = Math.hypot(dx, dy);
+  dx /= len; dy /= len;
+
+  const tile = tileDef(tileAtTile(Math.floor(p.x / TS), Math.floor(p.y / TS)));
+  const step = (p.speed / tile.moveCost) * dt;
+
+  // Per-axis movement so the hero slides along walls instead of sticking
+  const nx = p.x + dx * step;
+  if (walkable(nx, p.y)) p.x = nx;
+  const ny = p.y + dy * step;
+  if (walkable(p.x, ny)) p.y = ny;
+
+  p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+
+  centerCamera();
+
+  // Step events fire when the hero crosses into a new tile
+  const t = playerTile();
+  if (t.x !== G.lastTileX || t.y !== G.lastTileY) {
+    G.lastTileX = t.x;
+    G.lastTileY = t.y;
+    G.steps++;
+    if (Math.random() < 0.35) SFX.step();
+    onEnterTile(t.x, t.y);
   }
-  
-  // Update position
-  G.player.x += dx * G.player.speed * 0.016;
-  G.player.y += dy * G.player.speed * 0.016;
-  G.player.worldX = G.player.x / TILE_SIZE;
-  G.player.worldY = G.player.y / TILE_SIZE;
-  
-  // Update direction
-  if (dx > 0) G.player.direction = "right";
-  else if (dx < 0) G.player.direction = "left";
-  else if (dy > 0) G.player.direction = "down";
-  else if (dy < 0) G.player.direction = "up";
-  
-  // Update camera
-  G.cameraX = G.player.x - W/2;
-  G.cameraY = G.player.y - H/2;
-  clampCamera();
-  
-  // Check for tile transition
-  const currentTileX = Math.floor(G.player.worldX);
-  const currentTileY = Math.floor(G.player.worldY);
-  
-  if (currentTileX !== G.player.lastTileX || currentTileY !== G.player.lastTileY) {
-    G.player.lastTileX = currentTileX;
-    G.player.lastTileY = currentTileY;
-    
-    // Check for encounters
-    checkEncounter();
-    
-    // Check for town entry
-    checkTownEntry();
-    
-    // Play step sound occasionally
-    if (Math.random() < 0.3) {
-      SFX.step();
-    }
-  }
-  
-  return true;
 }
 
-function checkEncounter() {
-  if (G.state !== "overworld") return;
-  
-  const tile = getTileAt(G.player.worldX, G.player.worldY);
-  const def = TILE_DEFS[tile];
-  
-  // No encounters in towns, castles, or impassable tiles
-  if (def.encounterRate <= 0 || !isPassable(tile)) return;
-  
-  // Check for random encounter
-  const encounterRate = def.encounterRate * CFG.ENCOUNTER_RATE;
-  if (Math.random() < encounterRate) {
+function onEnterTile(tx, ty) {
+  const tile = tileAtTile(tx, ty);
+
+  if (tile !== TILE.TOWN) G.currentTown = null;
+
+  if (tile === TILE.TOWN) {
+    const town = getTownAt(tx, ty);
+    if (town && town.name !== G.currentTown) enterTown(town);
+    return;
+  }
+
+  if (tile === TILE.CASTLE) {
+    enterCastle(tx, ty);
+    return;
+  }
+
+  if (tile === TILE.CAVE && !G.caveAnnounced) {
+    G.caveAnnounced = true;
+    showStatusMessage("A dark cave yawns open — monsters lurk within.");
+  }
+
+  // Warn once when the hero first comes within sight of the keep
+  if (!G.castleCleared && !G.castleWarned &&
+      Math.abs(tx - CASTLE.x) <= 2 && Math.abs(ty - CASTLE.y) <= 2) {
+    G.castleWarned = true;
+    showStatusMessage("Dragon Keep — the Dragon Lord waits within. Grow strong and arm yourself first.");
+  }
+
+  // Random encounter (a couple of safe steps after each fight, like the originals)
+  if (G.grace > 0) { G.grace--; return; }
+  const def = tileDef(tile);
+  const chance = CFG.ENCOUNTER_RATE * def.encounterRate;
+  if (chance > 0 && Math.random() < chance) {
     startEncounter(tile);
   }
 }
 
-function checkTownEntry() {
-  const tile = getTileAt(G.player.worldX, G.player.worldY);
-  if (tile === TILE.TOWN) {
-    const town = getTownAt(Math.floor(G.player.worldX), Math.floor(G.player.worldY));
-    if (town && town.name !== G.currentTown) {
-      G.currentTown = town.name;
-      enterTown(town);
-    }
-  } else if (tile === TILE.CASTLE) {
-    enterCastle();
-  } else if (tile === TILE.CAVE) {
-    enterCave();
+// ---------- Encounters & combat ----------
+
+function startEncounter(tileType) {
+  const monster = getRandomEncounter(tileType, G.player.level);
+  if (!monster) return false;
+  return beginCombat(monster, false);
+}
+
+function beginCombat(monster, isBoss) {
+  G.state = "combat";
+  G.encounterFlash = 1;
+  G.combat = {
+    monster,
+    turn: "player",
+    wait: 0,
+    result: null,
+    boss: !!isBoss,
+    hurtHero: 0,
+    hurtMonster: 0,
+    log: [],
+    popups: [],
+  };
+  addCombatLog(isBoss ? monster.name + " bars your way!" : "A " + monster.name + " attacks!");
+  SFX.encounter();
+  Music.play("battle");
+  showOverlay("combat-overlay", true);
+  updateCombatUI();
+  return true;
+}
+
+function combatPopup(who, text, color) {
+  const c = G.combat;
+  if (!c) return;
+  c.popups.push({ who, text, color, life: 1 });
+  if (c.popups.length > 8) c.popups.shift();
+}
+
+function addCombatLog(message, cls) {
+  if (!G.combat) return;
+  G.combat.log.push({ message, cls: cls || "" });
+  if (G.combat.log.length > 8) G.combat.log.shift();
+}
+
+function playerAttack() {
+  const c = G.combat;
+  if (!c || c.turn !== "player" || G.state !== "combat") return;
+
+  const p = G.player;
+  const m = c.monster;
+
+  const bonus = atkBonus(p);
+  const dmg = Math.max(1, p.atk + bonus - Math.floor(m.def / 2) + Math.floor(Math.random() * 3));
+  const real = Math.min(dmg, m.hp);
+  m.hp -= real;
+  c.hurtMonster = 1;
+  combatPopup("monster", "-" + real, "#ffffff");
+  G.shake = 0.3;
+  addCombatLog("You strike the " + m.name + " for " + real + ".", "damage");
+  SFX.attack();
+  SFX.monsterHurt();
+
+  if (m.hp <= 0) {
+    m.hp = 0;
+    winCombat();
+    return;
+  }
+  c.turn = "monster";
+  c.wait = 0.75;
+  updateCombatUI();
+}
+
+function monsterTurn() {
+  const c = G.combat;
+  if (!c || c.turn !== "monster") return;
+  const p = G.player;
+  const m = c.monster;
+
+  if (Math.random() < 0.08) {
+    combatPopup("hero", "MISS", "#9ff0ff");
+    addCombatLog("You dodge the " + m.name + "'s blow!", "miss");
+    SFX.miss();
+  } else {
+    const reduction = p.def + defBonus(p);
+    const dmg = Math.max(1, m.atk - Math.floor(reduction / 2) + Math.floor(Math.random() * 3));
+    const real = Math.min(dmg, p.hp);
+    p.hp -= real;
+    c.hurtHero = 1;
+    combatPopup("hero", "-" + real, "#ff6b6b");
+    G.shake = 0.4;
+    addCombatLog("The " + m.name + " hits you for " + real + ".", "damage");
+    SFX.hit();
+  }
+
+  if (p.hp <= 0) {
+    p.hp = 0;
+    loseCombat();
+    return;
+  }
+  c.turn = "player";
+  updateCombatUI();
+}
+
+function tryFlee() {
+  const c = G.combat;
+  if (!c || c.turn !== "player" || G.state !== "combat") return;
+
+  if (c.boss) {
+    addCombatLog("There is no escape from the Dragon Lord!", "kill");
+    SFX.deny();
+    c.turn = "monster";
+    c.wait = 0.75;
+    updateCombatUI();
+    return;
+  }
+
+  if (Math.random() < 0.7) {
+    c.result = "fled";
+    c.turn = "over";
+    c.wait = 0.6;
+    addCombatLog("You slip away.", "miss");
+    SFX.select();
+  } else {
+    addCombatLog("You fail to escape!", "miss");
+    SFX.deny();
+    c.turn = "monster";
+    c.wait = 0.6;
+  }
+  updateCombatUI();
+}
+
+function winCombat() {
+  const c = G.combat;
+  const m = c.monster;
+  G.kills++;
+
+  G.player.exp += m.exp;
+  G.player.gold += m.gold;
+  addCombatLog("Defeated! +" + m.exp + " EXP, +" + m.gold + " gold.", "kill");
+  SFX.monsterDie();
+  SFX.victory();
+  SFX.gold();
+
+  const levels = checkLevelUp();
+
+  c.result = c.boss ? "boss" : "win";
+  c.turn = "over";
+  c.wait = 1.4;
+  updateCombatUI();
+  if (levels) showStatusMessage("Level " + G.player.level + "! HP fully restored.");
+  else showStatusMessage("Victory! +" + m.exp + " EXP, +" + m.gold + " gold");
+}
+
+function loseCombat() {
+  const c = G.combat;
+  c.result = "lose";
+  c.turn = "over";
+  c.wait = 1.2;
+  addCombatLog("You fall to the darkness...", "kill");
+  SFX.gameOver();
+  updateCombatUI();
+}
+
+function updateCombat(dt) {
+  const c = G.combat;
+  if (!c) return;
+
+  c.hurtHero = Math.max(0, c.hurtHero - dt * 3);
+  c.hurtMonster = Math.max(0, c.hurtMonster - dt * 3);
+  for (const pp of c.popups) pp.life -= dt * 1.2;
+  c.popups = c.popups.filter((x) => x.life > 0);
+
+  if (c.turn === "monster") {
+    c.wait -= dt;
+    if (c.wait <= 0) monsterTurn();
+  } else if (c.turn === "over") {
+    c.wait -= dt;
+    if (c.wait <= 0) finishCombat();
   }
 }
 
-function startEncounter(tile) {
-  G.state = "combat";
-  G.encounterFlash = 1.0;
-  
-  const monster = getRandomEncounter(tile, G.player.level);
-  if (!monster) return;
-  
-  G.combat = {
-    player: {
-      name: "Hero",
-      hp: G.player.hp,
-      maxHp: G.player.maxHp,
-      atk: G.player.atk,
-      def: G.player.def,
-    },
-    monster: {
-      ...monster,
-      maxHp: monster.hp,
-    },
-    turn: "player", // player or monster
-    log: [],
-    action: null,
-  };
-  
-  // Add encounter message to log
-  addCombatLog("Encountered " + monster.name + "!");
-  
-  SFX.encounter();
-  
-  // Show combat overlay
-  $("combat-overlay").classList.add("visible");
+function finishCombat() {
+  const result = G.combat ? G.combat.result : "win";
+  const wasBoss = G.combat ? G.combat.boss : false;
+
+  G.combat = null;
+  showOverlay("combat-overlay", false);
+
+  if (result === "lose") {
+    gameOver();
+    return;
+  }
+
+  // Knock the hero back off the castle tile so the boss does not retrigger
+  if (wasBoss && result === "boss") {
+    G.castleCleared = true;
+    G.state = "overworld";
+    Music.play("overworld");
+    winGame();
+    return;
+  }
+
+  G.state = "overworld";
+  Music.play("overworld");
+  G.grace = 3;   // a few safe steps before the next encounter
+
+  if (result === "fled") addPopup(G.player.x - G.cameraX, G.player.y - G.cameraY - 30, "escaped", "#8b83a8");
+  updateHUD();
 }
+
+function atkBonus(p) {
+  return (p.equipment.weapon ? p.equipment.weapon.atk : 0);
+}
+
+function defBonus(p) {
+  let d = 0;
+  for (const slot of ["armor", "helmet", "shield"]) {
+    if (p.equipment[slot]) d += p.equipment[slot].def;
+  }
+  return d;
+}
+
+function checkLevelUp() {
+  const p = G.player;
+  let levels = 0;
+  while (p.exp >= p.expToLevel) {
+    p.exp -= p.expToLevel;
+    p.level++;
+    p.maxHp += 6;
+    p.hp = p.maxHp;
+    p.atk += 2;
+    p.def += 1;
+    p.expToLevel = Math.round(p.expToLevel * 1.45);
+    levels++;
+    SFX.levelUp();
+  }
+  if (levels && G.combat) {
+    addCombatLog("LEVEL " + p.level + "!", "kill");
+    combatPopup("hero", "LEVEL " + p.level, "#ffd44d");
+  }
+  return levels;
+}
+
+// ---------- Towns & castle ----------
 
 function enterTown(town) {
   G.state = "town";
   G.currentTown = town.name;
-  
-  // Heal player when entering town
+
   if (G.player.hp < G.player.maxHp) {
-    const healed = G.player.maxHp - G.player.hp;
-    G.player.hp = G.player.maxHp;
-    showStatusMessage("Welcome to " + town.name + "! HP restored.");
-    SFX.heal();
+    showStatusMessage(town.name + ": a healer tends your wounds — for a price.");
+  } else if ((G.player.tiers.weapon || 0) === 0 && (G.player.tiers.armor || 0) === 0) {
+    showStatusMessage(town.name + ": the merchant has steel. Buy it before the keep.");
   } else {
-    showStatusMessage("Welcome to " + town.name + "!");
+    showStatusMessage(town.name + ": welcome, hero.");
   }
-  
-  // Update town panel
+
+  $("town-name").textContent = town.name;
   updateTownUI();
-  
-  // Show town overlay
-  $("town-overlay").classList.add("visible");
-}
-
-function enterCastle() {
-  showStatusMessage("You've reached the Castle!");
-  // For now, just show a message
-  // Could trigger boss battle or win condition
-}
-
-function enterCave() {
-  showStatusMessage("You entered a dark cave...");
-  // Could trigger special encounters
-}
-
-// ---------- Combat System ----------
-
-function playerAttack() {
-  if (G.state !== "combat" || G.combat.turn !== "player") return;
-  
-  const player = G.combat.player;
-  const monster = G.combat.monster;
-  
-  // Calculate damage
-  const damage = Math.max(1, player.atk - Math.floor(monster.def / 2));
-  const actualDamage = Math.min(damage, monster.hp);
-  
-  monster.hp -= actualDamage;
-  
-  // Add to log
-  addCombatLog("You attack " + monster.name + " for " + actualDamage + " damage!");
-  
-  // Check if monster died
-  if (monster.hp <= 0) {
-    monster.hp = 0;
-    combatVictory();
-    return;
-  }
-  
-  // Monster's turn
-  G.combat.turn = "monster";
-  
-  // Monster attacks back
-  setTimeout(monsterAttack, 800);
-  
-  SFX.attack();
-  SFX.monsterHurt();
-}
-
-function monsterAttack() {
-  if (G.state !== "combat" || G.combat.turn !== "monster") return;
-  
-  const player = G.combat.player;
-  const monster = G.combat.monster;
-  
-  // Calculate damage
-  const damage = Math.max(1, monster.atk - Math.floor(player.def / 2));
-  const actualDamage = Math.min(damage, player.hp);
-  
-  player.hp -= actualDamage;
-  G.player.hp = player.hp; // Sync with player
-  
-  // Add to log
-  addCombatLog(monster.name + " attacks you for " + actualDamage + " damage!");
-  
-  // Check if player died
-  if (player.hp <= 0) {
-    player.hp = 0;
-    combatDefeat();
-    return;
-  }
-  
-  // Player's turn again
-  G.combat.turn = "player";
-  
-  SFX.hit();
-}
-
-function combatVictory() {
-  const monster = G.combat.monster;
-  
-  // Award EXP
-  const expGain = monster.exp;
-  G.player.exp += expGain;
-  addCombatLog("Gained " + expGain + " EXP!");
-  
-  // Award gold
-  const goldGain = monster.gold;
-  G.player.gold += goldGain;
-  addCombatLog("Found " + goldGain + " gold!");
-  
-  // Check for level up
-  checkLevelUp();
-  
-  // Show victory message
-  addCombatLog("Victory! " + monster.name + " defeated!");
-  showStatusMessage("Victory! +" + expGain + " EXP, +" + goldGain + " Gold");
-  
-  SFX.victory();
-  SFX.gold();
-  
-  // Return to overworld
-  setTimeout(() => {
-    endCombat(true);
-  }, 1500);
-}
-
-function combatDefeat() {
-  addCombatLog("Defeated! Game Over...");
-  showStatusMessage("You were defeated...");
-  
-  SFX.gameOver();
-  
-  // Return to overworld, but player is dead
-  setTimeout(() => {
-    endCombat(false);
-    gameOver();
-  }, 1500);
-}
-
-function endCombat(victory) {
-  G.state = "overworld";
-  G.combat = null;
-  $("combat-overlay").classList.remove("visible");
-  
-  if (victory) {
-    // Small chance of healing after combat
-    if (Math.random() < 0.1 && G.player.hp < G.player.maxHp) {
-      G.player.hp = Math.min(G.player.maxHp, G.player.hp + 2);
-    }
-  }
-}
-
-function flee() {
-  if (G.state !== "combat" || G.combat.turn !== "player") return;
-  
-  // 70% chance to flee
-  if (Math.random() < 0.7) {
-    addCombatLog("You escaped successfully!");
-    showStatusMessage("Escaped!");
-    SFX.click();
-    endCombat(true);
-  } else {
-    addCombatLog("Failed to escape!");
-    // Monster gets a free attack
-    monsterAttack();
-  }
-}
-
-function addCombatLog(message) {
-  if (!G.combat) return;
-  
-  G.combat.log.push({ message, time: G.t });
-  
-  // Keep only last 10 messages
-  if (G.combat.log.length > 10) {
-    G.combat.log.shift();
-  }
-  
-  // Update UI
-  updateCombatUI();
-}
-
-// ---------- Level Up System ----------
-
-function checkLevelUp() {
-  while (G.player.exp >= G.player.expToLevel) {
-    G.player.exp -= G.player.expToLevel;
-    G.player.level++;
-    G.player.maxHp += 5;
-    G.player.hp = G.player.maxHp; // Full heal on level up
-    G.player.atk += 2;
-    G.player.def += 1;
-    G.player.expToLevel = Math.floor(G.player.expToLevel * 1.5);
-    
-    showStatusMessage("Level Up! Lv. " + G.player.level);
-    SFX.levelUp();
-    
-    // Add level up message to combat log if in combat
-    if (G.combat) {
-      addCombatLog("Level Up! Lv. " + G.player.level + "!");
-    }
-  }
-}
-
-// ---------- Town System ----------
-
-function updateTownUI() {
-  const panel = $("town-panel");
-  if (!panel) return;
-  
-  const statsEl = panel.querySelector(".town-stats");
-  if (statsEl) {
-    statsEl.innerHTML = `
-      <div class="stat-row">
-        <span class="stat-label">Level</span>
-        <span class="stat-value">${G.player.level}</span>
-      </div>
-      <div class="stat-row">
-        <span class="stat-label">HP</span>
-        <span class="stat-value">${G.player.hp}/${G.player.maxHp}</span>
-      </div>
-      <div class="stat-row">
-        <span class="stat-label">Attack</span>
-        <span class="stat-value">${G.player.atk}</span>
-      </div>
-      <div class="stat-row">
-        <span class="stat-label">Defense</span>
-        <span class="stat-value">${G.player.def}</span>
-      </div>
-      <div class="stat-row">
-        <span class="stat-label">Gold</span>
-        <span class="stat-value">${G.player.gold}</span>
-      </div>
-      <div class="stat-row">
-        <span class="stat-label">EXP</span>
-        <span class="stat-value">${G.player.exp}/${G.player.expToLevel}</span>
-      </div>
-    `;
-  }
+  showOverlay("town-overlay", true);
 }
 
 function leaveTown() {
+  if (G.state !== "town") return;
   G.state = "overworld";
-  $("town-overlay").classList.remove("visible");
-  showStatusMessage("Back to the world map.");
+  showOverlay("town-overlay", false);
 }
 
-function healInTown() {
+function restCost() {
+  return 8 + G.player.level * 6;
+}
+
+function tonicCost() {
+  return 10 + G.player.level * 4;
+}
+
+function nextWeapon() {
+  return GEAR.weapons[(G.player.tiers ? G.player.tiers.weapon : 0) + 1] || null;
+}
+
+function nextArmor() {
+  return GEAR.armors[(G.player.tiers ? G.player.tiers.armor : 0) + 1] || null;
+}
+
+function restAtInn() {
+  const cost = restCost();
   if (G.player.hp >= G.player.maxHp) {
-    showStatusMessage("HP is already full!");
+    showStatusMessage("You are already fit and whole.");
     SFX.deny();
     return;
   }
-  
-  // Heal for a cost
-  const cost = Math.floor(G.player.maxHp * 0.5);
   if (G.player.gold < cost) {
-    showStatusMessage("Not enough gold!");
+    showStatusMessage("The inn costs " + cost + " gold.");
     SFX.deny();
     return;
   }
-  
   G.player.gold -= cost;
   G.player.hp = G.player.maxHp;
-  showStatusMessage("Healed! -" + cost + " Gold");
+  showStatusMessage("You rest at the inn. Healed to full. -" + cost + " gold");
   SFX.heal();
   SFX.gold();
-  
   updateTownUI();
 }
 
-// ---------- Save System ----------
-
-function saveGame(slot) {
-  const saveData = {
-    player: G.player,
-    world: G.world,
-    cameraX: G.cameraX,
-    cameraY: G.cameraY,
-    timestamp: new Date().toISOString(),
-    version: 1,
-  };
-  
-  SaveSystem.saveGame(saveData);
-  showStatusMessage("Game Saved!");
-  SFX.save();
-  
-  // Update save list
-  loadSaveSlots();
-}
-
-function loadGame(slot) {
-  const saveData = SaveSystem.loadGame();
-  if (!saveData) {
-    showStatusMessage("No save found!");
+function buyTonic() {
+  const cost = tonicCost();
+  if (G.player.gold < cost) {
+    showStatusMessage("A tonic costs " + cost + " gold.");
     SFX.deny();
     return;
   }
-  
-  G.player = saveData.player;
-  G.world = saveData.world;
-  G.cameraX = saveData.cameraX || 0;
-  G.cameraY = saveData.cameraY || 0;
-  
-  // Clamp camera
-  clampCamera();
-  
-  // Update player position from world coordinates
-  G.player.x = G.player.worldX * TILE_SIZE + TILE_SIZE/2;
-  G.player.y = G.player.worldY * TILE_SIZE + TILE_SIZE/2;
-  G.player.lastTileX = Math.floor(G.player.worldX);
-  G.player.lastTileY = Math.floor(G.player.worldY);
-  
-  G.state = "overworld";
-  showScreen(null);
-  showStatusMessage("Game Loaded!");
-  SFX.select();
-  
-  // Update UI
+  G.player.gold -= cost;
+  G.player.items.tonic = (G.player.items.tonic || 0) + 1;
+  showStatusMessage("Bought a tonic. " + G.player.items.tonic + " in the pack.");
+  SFX.gold();
+  updateTownUI();
   updateHUD();
 }
 
-function loadSaveSlots() {
-  const saveData = SaveSystem.loadGame();
-  G.saveSlots = saveData ? [saveData] : [];
-  
-  const listEl = $("save-list");
-  if (!listEl) return;
-  
-  listEl.innerHTML = "";
-  
-  if (G.saveSlots.length === 0) {
-    const li = document.createElement("li");
-    li.innerHTML = '<span class="save-info"><span class="save-name">No saves found</span></span>';
-    listEl.appendChild(li);
+function buyGear(kind) {
+  const list = kind === "weapon" ? GEAR.weapons : GEAR.armors;
+  const tier = (G.player.tiers && G.player.tiers[kind]) || 0;
+  const item = list[tier + 1];
+  if (!item) {
+    showStatusMessage("The merchant has nothing finer to sell.");
+    SFX.deny();
     return;
   }
-  
-  for (const save of G.saveSlots) {
-    const li = document.createElement("li");
-    const date = new Date(save.timestamp);
-    li.innerHTML = `
-      <div class="save-info">
-        <span class="save-name">Save Slot - Lv. ${save.player.level}</span>
-        <span class="save-details">${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
-      </div>
-    `;
-    li.addEventListener("click", () => loadGame(0));
-    listEl.appendChild(li);
+  if (G.player.gold < item.cost) {
+    showStatusMessage(item.name + " costs " + item.cost + " gold.");
+    SFX.deny();
+    return;
   }
+  G.player.gold -= item.cost;
+  G.player.tiers[kind] = tier + 1;
+  G.player.equipment[kind] = item;
+  showStatusMessage("Equipped " + item.name + ".");
+  addPopup(G.player.x - G.cameraX, G.player.y - G.cameraY - 30, item.name, "#ffd400");
+  SFX.gold();
+  SFX.levelUp();
+  updateTownUI();
+}
+
+// Tonics work in town, on the road, and mid-battle (where they cost you a turn)
+function useTonic(inCombat) {
+  const p = G.player;
+  if ((p.items.tonic || 0) <= 0) {
+    if (inCombat) addCombatLog("No tonics left in the pack.", "miss");
+    else showStatusMessage("No tonics left — buy one in town.");
+    SFX.deny();
+    return false;
+  }
+  if (p.hp >= p.maxHp) {
+    if (inCombat) addCombatLog("Your wounds are already mended.", "miss");
+    else showStatusMessage("Your HP is already full.");
+    SFX.deny();
+    return false;
+  }
+
+  p.items.tonic--;
+  const heal = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * CFG.TONIC_HEAL));
+  p.hp += heal;
+
+  if (inCombat) {
+    const c = G.combat;
+    addCombatLog("You drink a tonic and recover " + heal + " HP.", "exp");
+    c.turn = "monster";
+    c.wait = 0.75;
+    SFX.heal();
+    updateCombatUI();
+  } else {
+    showStatusMessage("The tonic restores " + heal + " HP.");
+    addPopup(p.x - G.cameraX, p.y - G.cameraY - 30, "+" + heal, "#4dff6a");
+    SFX.heal();
+  }
+  updateHUD();
+  return true;
+}
+
+function enterCastle(tx, ty) {
+  if (G.castleCleared) {
+    if (!G.inCastle) {
+      G.inCastle = true;
+      showStatusMessage("The Dragon Keep lies quiet now.");
+    }
+    return;
+  }
+  G.inCastle = true;
+  const boss = makeBoss(G.player.level);
+  if (!boss) return;
+  beginCombat(boss, true);
+}
+
+// ---------- Save / load ----------
+
+function snapshot() {
+  return {
+    version: 3,
+    seed: G.seed,
+    player: {
+      x: G.player.x,
+      y: G.player.y,
+      level: G.player.level,
+      exp: G.player.exp,
+      expToLevel: G.player.expToLevel,
+      hp: G.player.hp,
+      maxHp: G.player.maxHp,
+      atk: G.player.atk,
+      def: G.player.def,
+      gold: G.player.gold,
+      equipment: G.player.equipment,
+      tiers: G.player.tiers,
+      items: G.player.items,
+      spells: G.player.spells,
+      mp: G.player.mp,
+      maxMp: G.player.maxMp,
+    },
+    steps: G.steps,
+    kills: G.kills,
+    castleCleared: G.castleCleared,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+function saveGame() {
+  const data = snapshot();
+  if (SaveSystem.saveGame(data)) {
+    showStatusMessage("Journey recorded.");
+    SFX.save();
+  } else {
+    showStatusMessage("Could not save (storage blocked).");
+    SFX.deny();
+  }
+  renderSaveList();
+}
+
+function loadGame() {
+  const data = SaveSystem.loadGame();
+  if (!data || !data.player) {
+    showStatusMessage("No saved journey found.");
+    SFX.deny();
+    return false;
+  }
+
+  Audio.init();
+  buildWorld(data.seed || 42);
+  G.player = Object.assign(newPlayer(), data.player);
+  G.steps = data.steps || 0;
+  G.kills = data.kills || 0;
+  G.castleCleared = !!data.castleCleared;
+  G.castleWarned = false;
+  G.caveAnnounced = false;
+  G.currentTown = null;
+  G.inCastle = false;
+  G.combat = null;
+  G.popups = [];
+
+  const t = playerTile();
+  const home = getTownAt(t.x, t.y);
+  if (home) G.currentTown = home.name;
+  G.lastTileX = t.x;
+  G.lastTileY = t.y;
+  centerCamera();
+
+  G.state = "overworld";
+  G.paused = false;
+  showScreen(null);
+  showOverlay("combat-overlay", false);
+  showOverlay("town-overlay", false);
+  updateHUD();
+  Music.play("overworld");
+  showStatusMessage("Journey resumed — Level " + G.player.level + ".");
+  SFX.select();
+  return true;
 }
 
 function showSaveMenu() {
+  if (G.state !== "overworld") return;
   G.state = "save";
-  loadSaveSlots();
+  renderSaveList();
   showScreen("save-overlay");
 }
 
 function hideSaveMenu() {
   showScreen(null);
-  G.state = "overworld";
+  if (G.state === "save") G.state = "overworld";
 }
 
-// ---------- Game Flow ----------
+function renderSaveList() {
+  const listEl = $("save-list");
+  if (!listEl) return;
+  const data = SaveSystem.loadGame();
+  listEl.innerHTML = "";
+
+  if (!data) {
+    const li = document.createElement("li");
+    li.textContent = "No saved journey yet";
+    listEl.appendChild(li);
+    return;
+  }
+
+  const li = document.createElement("li");
+  const d = new Date(data.timestamp);
+  li.innerHTML =
+    '<span class="save-info"><span class="save-name">Level ' + data.player.level +
+    " &middot; " + data.player.gold + " gold</span>" +
+    '<span class="save-details">' + d.toLocaleDateString() + " " + d.toLocaleTimeString() + "</span></span>";
+  li.addEventListener("click", () => { hideSaveMenu(); loadGame(); });
+  listEl.appendChild(li);
+}
+
+// ---------- Game flow ----------
 
 function startGame() {
-  generateWorld();
+  Audio.init();
+  buildWorld(Math.floor(Math.random() * 1e9) + 1);
+  G.player = newPlayer();
+  G.combat = null;
+  G.popups = [];
+  G.currentTown = TOWNS[0].name;   // the hero starts at home, no popup
+  G.inCastle = false;
+  G.caveAnnounced = false;
+  G.castleWarned = false;
+  G.castleCleared = false;
+  G.steps = 0;
+  G.kills = 0;
+  G.grace = 0;
+  G.encounterFlash = 0;
+
+  const t = playerTile();
+  G.lastTileX = t.x;
+  G.lastTileY = t.y;
+  centerCamera();
+
   G.state = "overworld";
   G.paused = false;
-  G.score = 0;
-  G.clearedWaves = 0;
-  G.extraSpawns = [];
-  Audio.init();
-  Music.play("overworld");
-  
   showScreen(null);
+  showOverlay("combat-overlay", false);
+  showOverlay("town-overlay", false);
   updateHUD();
+
+  Music.play("overworld");
   SFX.click();
+  showStatusMessage("Welcome to " + TOWNS[0].name + ". Head out and grow strong.");
+}
+
+function refreshContinueButton() {
+  const btn = $("load-btn");
+  if (!btn) return;
+  const has = !!SaveSystem.loadGame();
+  btn.disabled = !has;
+  btn.title = has ? "Resume your last journey" : "No saved journey yet";
 }
 
 function toMenu() {
   G.state = "menu";
   G.paused = false;
-  G.world = null;
-  G.player = null;
   G.combat = null;
   G.popups = [];
   G.encounterFlash = 0;
+  showOverlay("combat-overlay", false);
+  showOverlay("town-overlay", false);
   Music.play("menu");
-  
   renderScoreList("menu-list");
+  refreshContinueButton();
   showScreen("menu");
+}
+
+function score() {
+  if (!G.player) return 0;
+  return G.player.level * 100 + G.player.gold + G.kills * 8;
 }
 
 function gameOver() {
   G.state = "over";
-  SFX.gameOver();
+  const s = score();
+  const el = $("over-final");
+  if (el) el.textContent = s;
+  const entry = $("score-entry");
+  if (entry) entry.style.display = SaveSystem.qualifies(s) ? "flex" : "none";
+  renderScoreList("over-list");
   Music.play("menu");
-  
-  // Save high score
-  if (G.player) {
-    const score = G.player.level * 100 + G.player.gold;
-    $("over-final").textContent = score;
-    
-    // Check if qualifies for high score
-    if (SaveSystem.qualifies(score)) {
-      $("score-entry").style.display = "flex";
-    } else {
-      $("score-entry").style.display = "none";
-    }
-    
-    renderScoreList("over-list");
-  }
-  
   showScreen("over");
 }
 
 function winGame() {
   G.state = "win";
-  SFX.win();
+  const s = score() + 1000;
+  const el = $("win-final");
+  if (el) el.textContent = s;
+  const entry = $("win-entry");
+  if (entry) entry.style.display = SaveSystem.qualifies(s) ? "flex" : "none";
+  renderScoreList("win-list");
   Music.play("menu");
-  
-  if (G.player) {
-    const score = G.player.level * 1000 + G.player.gold * 10;
-    $("win-final").textContent = score;
-    
-    if (SaveSystem.qualifies(score)) {
-      $("win-entry").style.display = "flex";
-    } else {
-      $("win-entry").style.display = "none";
-    }
-    
-    renderScoreList("win-list");
-  }
-  
+  SFX.fanfare();
   showScreen("win");
 }
 
-// ---------- Update ----------
+// ---------- Update / HUD ----------
 
 function update(dt) {
   G.t += dt;
-  
   if (G.paused) return;
-  
-  if (G.state === "overworld") {
-    updateOverworld(dt);
-  } else if (G.state === "combat") {
-    updateCombat(dt);
-  }
-  
-  // Update effects
-  updateEffects(dt);
-}
 
-function updateOverworld(dt) {
-  // Handle keyboard movement
-  const keys = G.keys || {};
-  let moved = false;
-  
-  if (keys.ArrowUp || keys.KeyW) {
-    movePlayer(0, -1);
-    moved = true;
-  }
-  if (keys.ArrowDown || keys.KeyS) {
-    movePlayer(0, 1);
-    moved = true;
-  }
-  if (keys.ArrowLeft || keys.KeyA) {
-    movePlayer(-1, 0);
-    moved = true;
-  }
-  if (keys.ArrowRight || keys.KeyD) {
-    movePlayer(1, 0);
-    moved = true;
-  }
-  
-  // Diagonal movement
-  if (keys.ArrowUp && keys.ArrowLeft) movePlayer(-0.7, -0.7);
-  if (keys.ArrowUp && keys.ArrowRight) movePlayer(0.7, -0.7);
-  if (keys.ArrowDown && keys.ArrowLeft) movePlayer(-0.7, 0.7);
-  if (keys.ArrowDown && keys.ArrowRight) movePlayer(0.7, 0.7);
-}
+  if (G.state === "overworld") updateOverworld(dt);
+  else if (G.state === "combat") updateCombat(dt);
 
-function updateCombat(dt) {
-  // Combat is turn-based, so no continuous updates needed
-  // Just update animations
-}
-
-function updateEffects(dt) {
-  // Update popups
+  G.shake = Math.max(0, G.shake - dt * 2);
+  G.encounterFlash = Math.max(0, G.encounterFlash - dt * 2.4);
   for (let i = G.popups.length - 1; i >= 0; i--) {
     G.popups[i].t -= dt;
-    if (G.popups[i].t <= 0) {
-      G.popups.splice(i, 1);
-    }
-  }
-  
-  // Update status message timer
-  if (G.statusMessageTimer > 0) {
-    G.statusMessageTimer -= dt;
-    if (G.statusMessageTimer <= 0) {
-      G.statusMessage = null;
-    }
+    G.popups[i].y -= dt * 18;
+    if (G.popups[i].t <= 0) G.popups.splice(i, 1);
   }
 }
-
-// ---------- HUD / UI ----------
 
 function updateHUD() {
-  if (!G.player) return;
-  
-  $("hud-hp").textContent = G.player.hp + "/" + G.player.maxHp;
-  $("hud-gold").textContent = G.player.gold;
-  $("hud-level").textContent = "Lv. " + G.player.level;
-  $("hud-exp").textContent = G.player.exp + "/" + G.player.expToLevel;
-  
-  // Update exp bar
-  const expBar = $("exp-fill");
-  if (expBar) {
-    const expPercent = (G.player.exp / G.player.expToLevel) * 100;
-    expBar.style.width = expPercent + "%";
+  const p = G.player;
+  if (!p) return;
+  $("hud-hp").textContent = p.hp + "/" + p.maxHp;
+  $("hud-gold").textContent = p.gold;
+  $("hud-level").textContent = "Lv." + p.level;
+  $("hud-exp").textContent = p.exp + "/" + p.expToLevel;
+  const tonicEl = $("hud-tonic");
+  if (tonicEl) tonicEl.textContent = "x" + (p.items ? p.items.tonic || 0 : 0);
+  const fill = $("exp-fill");
+  if (fill) fill.style.width = Math.min(100, (p.exp / p.expToLevel) * 100) + "%";
+  const hpFill = $("hud-hp-fill");
+  if (hpFill) hpFill.style.width = (p.hp / p.maxHp) * 100 + "%";
+  const gearEl = $("hud-gear");
+  if (gearEl) {
+    gearEl.textContent =
+      (SHORT_GEAR[p.equipment.armor.name] || "CLOTH") + " / " + (SHORT_GEAR[p.equipment.weapon.name] || "STAFF");
   }
 }
 
+const SHORT_GEAR = {
+  "Wooden Staff": "STAFF", "Short Sword": "SWORD", "Long Sword": "L.SWORD", "Flame Blade": "FLAME",
+  "Cloth Garb": "CLOTH", "Leather Coat": "LEATHER", "Chain Mail": "MAIL", "Mirror Mail": "MIRROR",
+};
+
 function updateCombatUI() {
-  const combat = G.combat;
-  if (!combat) return;
-  
-  // Update log
-  const logEl = $("combat-log");
-  if (logEl) {
-    logEl.innerHTML = combat.log.map(entry => 
-      `<div class="entry">${entry.message}</div>`
-    ).join("");
-    logEl.scrollTop = logEl.scrollHeight;
+  const c = G.combat;
+  if (!c) return;
+
+  const log = $("combat-log");
+  if (log) {
+    log.innerHTML = c.log.map((e) => '<div class="entry ' + e.cls + '">' + e.message + "</div>").join("");
+    log.scrollTop = log.scrollHeight;
   }
-  
-  // Update HP bars
-  const playerHpEl = document.querySelector(".combat-entity:first-child .hp-fill");
-  const monsterHpEl = document.querySelector(".combat-entity:last-child .hp-fill");
-  
-  if (playerHpEl) {
-    const percent = (combat.player.hp / combat.player.maxHp) * 100;
-    playerHpEl.style.width = percent + "%";
+
+  const setBar = (fillId, textId, hp, max) => {
+    const f = $(fillId), tx = $(textId);
+    if (f) f.style.width = Math.max(0, (hp / max) * 100) + "%";
+    if (tx) tx.textContent = hp + "/" + max;
+  };
+  setBar("hero-hp-fill", "hero-hp-text", G.player.hp, G.player.maxHp);
+  setBar("monster-hp-fill", "monster-hp-text", c.monster.hp, c.monster.maxHp);
+
+  const nameEl = $("monster-name");
+  if (nameEl) nameEl.textContent = c.monster.name;
+
+  const canAct = c.turn === "player";
+  const atkBtn = $("combat-attack"), fleeBtn = $("combat-flee"), itemBtn = $("combat-item");
+  const tonics = G.player.items.tonic || 0;
+  if (atkBtn) atkBtn.disabled = !canAct;
+  if (fleeBtn) fleeBtn.disabled = !canAct;
+  if (itemBtn) {
+    itemBtn.textContent = "TONIC x" + tonics;
+    itemBtn.disabled = !canAct || tonics <= 0;
   }
-  
-  if (monsterHpEl && combat.monster) {
-    const percent = (combat.monster.hp / combat.monster.maxHp) * 100;
-    monsterHpEl.style.width = percent + "%";
-  }
+}
+
+function updateTownUI() {
+  const el = $("town-stats");
+  if (!el) return;
+  const p = G.player;
+  const rows = [
+    ["Level", p.level],
+    ["HP", p.hp + "/" + p.maxHp],
+    ["Attack", p.atk + atkBonus(p)],
+    ["Defense", p.def + defBonus(p)],
+    ["Weapon", p.equipment.weapon ? p.equipment.weapon.name : "none"],
+    ["Armor", p.equipment.armor ? p.equipment.armor.name : "none"],
+    ["Tonics", p.items.tonic || 0],
+    ["Gold", p.gold],
+    ["EXP", p.exp + "/" + p.expToLevel],
+    ["Steps taken", G.steps],
+    ["Monsters slain", G.kills],
+  ];
+  el.innerHTML = rows
+    .map(([k, v]) => '<div class="stat-row"><span class="stat-label">' + k + '</span><span class="stat-value">' + v + "</span></div>")
+    .join("");
+
+  const set = (id, label, affordable) => {
+    const b = $(id);
+    if (!b) return;
+    b.textContent = label;
+    b.disabled = !affordable;
+  };
+  const w = nextWeapon(), a = nextArmor();
+  set("town-rest", "INN · REST " + restCost() + "g", G.player.gold >= restCost() && G.player.hp < G.player.maxHp);
+  set("town-tonic", "TONIC " + tonicCost() + "g", G.player.gold >= tonicCost());
+  set("town-weapon", w ? "WEAPON: " + w.name.toUpperCase() + " " + w.cost + "g" : "BEST WEAPON OWNED", !!w && G.player.gold >= w.cost);
+  set("town-armor", a ? "ARMOR: " + a.name.toUpperCase() + " " + a.cost + "g" : "BEST ARMOR OWNED", !!a && G.player.gold >= a.cost);
 }
 
 function renderScoreList(elId) {
   const el = $(elId);
   if (!el) return;
-  
   el.innerHTML = "";
   const list = SaveSystem.loadHighScores();
-  
   if (!list.length) {
     const li = document.createElement("li");
-    li.innerHTML = "<span>no scores yet</span>";
+    li.innerHTML = "<span>no legends yet</span>";
     el.appendChild(li);
     return;
   }
-  
   for (const s of list) {
     const li = document.createElement("li");
-    li.innerHTML = "<span>" + s.name + "</span><span>" + s.score + " (Lv. " + s.level + ")</span>";
+    li.innerHTML = "<span>" + s.name + "</span><span>" + s.score + " &middot; Lv." + s.level + "</span>";
     el.appendChild(li);
   }
 }
 
-function wireScoreForm(formId, inputId) {
-  $(formId).addEventListener("submit", (e) => {
+function wireScoreForm(formId, inputId, listId) {
+  const form = $(formId);
+  if (!form) return;
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    let name = $(inputId).value.trim().toUpperCase().slice(0, 3);
+    const input = $(inputId);
+    let name = (input && input.value ? input.value : "").trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
     if (!name) name = "AAA";
-    
-    const score = G.player ? (G.player.level * 100 + G.player.gold) : 0;
-    const level = G.player ? G.player.level : 1;
-    
-    SaveSystem.addHighScore(name, score, level);
-    $(formId).style.display = "none";
-    renderScoreList(formId === "win-entry" ? "win-list" : "over-list");
+    const s = G.state === "win" ? score() + 1000 : score();
+    SaveSystem.addHighScore(name, s, G.player ? G.player.level : 1);
+    form.style.display = "none";
+    renderScoreList(listId);
     renderScoreList("menu-list");
     SFX.click();
   });
@@ -882,123 +965,129 @@ function togglePause() {
     SFX.pause();
   } else {
     showScreen(null);
-    Music.play("overworld");
+    Music.play(G.state === "combat" ? "battle" : "overworld");
+    SFX.click();
   }
 }
 
 function toggleMute() {
   G.muted = !G.muted;
   setAllMuted(G.muted);
-  $("mute-btn").textContent = G.muted ? "UNMUTE" : "MUTE";
+  const b = $("mute-btn");
+  if (b) b.textContent = G.muted ? "UNMUTE" : "MUTE";
 }
 
-function canvasPos(e) {
-  const r = document.getElementById("game-canvas").getBoundingClientRect();
-  return {
-    x: (e.clientX - r.left) / r.width * W,
-    y: (e.clientY - r.top) / r.height * H,
-  };
-}
+// ---------- Input ----------
 
 function setupInput() {
-  G.keys = {};
-  
   window.addEventListener("keydown", (e) => {
-    const typing = document.activeElement && document.activeElement.tagName === "INPUT";
-    if (typing) return;
-    
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
     G.keys[e.code] = true;
-    
-    switch (e.code) {
-      case "KeyP": case "Escape": togglePause(); break;
-      case "KeyM": toggleMute(); break;
-      case "KeyS": 
-        if (G.state === "overworld" && !G.paused) {
-          showSaveMenu();
-        }
-        break;
+
+    // Keep the page from scrolling and stop Space/Enter re-firing a focused button
+    if (e.code === "ArrowUp" || e.code === "ArrowDown" || e.code === "ArrowLeft" || e.code === "ArrowRight" ||
+        e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+    }
+
+    if (G.state === "town" && e.code === "Escape") { leaveTown(); return; }
+
+    if (e.code === "KeyP" || e.code === "Escape") {
+      if (G.state === "save") hideSaveMenu();
+      else togglePause();
+      return;
+    }
+    if (e.code === "KeyM") { toggleMute(); return; }
+
+    if (G.state === "menu" && (e.code === "Enter" || e.code === "Space")) { startGame(); return; }
+
+    if (G.state === "overworld") {
+      if (e.code === "KeyQ") showSaveMenu();
+      if (e.code === "KeyH") useTonic(false);
+    }
+
+    if (G.state === "combat") {
+      if (e.code === "Space" || e.code === "KeyA" || e.code === "Enter") playerAttack();
+      if (e.code === "KeyF") tryFlee();
+      if (e.code === "KeyT") useTonic(true);
+    }
+
+    if (G.state === "town") {
+      if (e.code === "Enter") leaveTown();
     }
   });
-  
-  window.addEventListener("keyup", (e) => {
-    G.keys[e.code] = false;
-  });
-  
-  // Touch/mouse movement
-  let touchStartX = 0, touchStartY = 0;
-  let touchActive = false;
-  
-  window.addEventListener("mousedown", (e) => {
-    if (G.state !== "overworld" || G.paused) return;
-    touchStartX = e.clientX;
-    touchStartY = e.clientY;
-    touchActive = true;
-  });
-  
-  window.addEventListener("mousemove", (e) => {
-    if (!touchActive) return;
-    // Could implement drag movement here
-  });
-  
-  window.addEventListener("mouseup", () => {
-    touchActive = false;
-  });
-  
-  // Button wiring
-  $("start-btn").addEventListener("click", () => { SFX.click(); startGame(); });
-  $("retry-btn").addEventListener("click", () => { SFX.click(); startGame(); });
-  $("win-retry").addEventListener("click", () => { SFX.click(); startGame(); });
-  $("resume-btn").addEventListener("click", () => { SFX.click(); togglePause(); });
-  $("menu-btn").addEventListener("click", () => { SFX.click(); toMenu(); });
-  $("menu-btn-over").addEventListener("click", () => { SFX.click(); toMenu(); });
-  $("menu-btn-win").addEventListener("click", () => { SFX.click(); toMenu(); });
-  $("mute-btn").addEventListener("click", toggleMute);
-  
-  // Combat buttons
-  $("combat-attack").addEventListener("click", () => { SFX.click(); playerAttack(); });
-  $("combat-flee").addEventListener("click", () => { SFX.click(); flee(); });
-  
-  // Town buttons
-  $("town-leave").addEventListener("click", () => { SFX.click(); leaveTown(); });
-  $("town-heal").addEventListener("click", () => { SFX.click(); healInTown(); });
-  
-  // Save menu buttons
-  $("save-btn").addEventListener("click", () => { SFX.click(); saveGame(0); });
-  $("load-btn").addEventListener("click", () => { SFX.click(); loadGame(0); });
-  $("save-menu-close").addEventListener("click", () => { SFX.click(); hideSaveMenu(); });
-  
-  // Wire score forms
-  wireScoreForm("score-entry", "score-name");
-  wireScoreForm("win-entry", "win-name");
-  
-  // Prevent context menu
+
+  window.addEventListener("keyup", (e) => { G.keys[e.code] = false; });
+  window.addEventListener("blur", () => { G.keys = {}; });
+
+  const bind = (id, fn) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener("click", (ev) => {
+      if (typeof el.blur === "function") el.blur();   // no stuck focus -> no double Space presses
+      fn(ev);
+    });
+  };
+
+  bind("start-btn", () => { SFX.click(); startGame(); });
+  bind("load-btn", () => { SFX.click(); loadGame(); });
+  bind("retry-btn", () => { SFX.click(); startGame(); });
+  bind("win-retry", () => { SFX.click(); startGame(); });
+  bind("resume-btn", () => { SFX.click(); togglePause(); });
+  bind("menu-btn", () => { SFX.click(); if (G.paused) togglePause(); toMenu(); });
+  bind("menu-btn-over", () => { SFX.click(); toMenu(); });
+  bind("menu-btn-win", () => { SFX.click(); toMenu(); });
+  bind("mute-btn", toggleMute);
+  bind("save-hud-btn", () => { SFX.click(); showSaveMenu(); });
+
+  bind("combat-attack", () => { SFX.click(); playerAttack(); });
+  bind("combat-item", () => { SFX.click(); useTonic(true); });
+  bind("combat-flee", () => { SFX.click(); tryFlee(); });
+
+  bind("town-leave", () => { SFX.click(); leaveTown(); });
+  bind("town-rest", () => { SFX.click(); restAtInn(); });
+  bind("town-tonic", () => { SFX.click(); buyTonic(); });
+  bind("town-weapon", () => { SFX.click(); buyGear("weapon"); });
+  bind("town-armor", () => { SFX.click(); buyGear("armor"); });
+
+  bind("save-btn", () => { SFX.click(); saveGame(); });
+  bind("save-load-btn", () => { SFX.click(); hideSaveMenu(); loadGame(); });
+  bind("save-close-btn", () => { SFX.click(); hideSaveMenu(); });
+
+  wireScoreForm("score-entry", "score-name", "over-list");
+  wireScoreForm("win-entry", "win-name", "win-list");
+
   window.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
-// ---------- Init ----------
+// ---------- Main loop ----------
 
 let lastTime = 0;
+
 function gameLoop(time) {
-  const dt = Math.min((time - lastTime) / 1000, 0.05);
+  const dt = Math.min((time - lastTime) / 1000 || 0, 0.05);
   lastTime = time;
-  
+
   update(dt);
   Render.draw();
   updateHUD();
-  
+
   requestAnimationFrame(gameLoop);
 }
 
 function init() {
   Render.init();
   setupInput();
-  generateWorld(); // Generate world for menu background
+  // Build a world up front so the menu has something to look at
+  buildWorld(20240117);
+  G.player = newPlayer();
+  G.lastTileX = CFG_START.x;
+  G.lastTileY = CFG_START.y;
+  centerCamera();
   renderScoreList("menu-list");
+  refreshContinueButton();
   showScreen("menu");
-  Music.play("menu");
-  lastTime = performance.now();
   requestAnimationFrame(gameLoop);
 }
 
-// Start the game when DOM is ready
 init();

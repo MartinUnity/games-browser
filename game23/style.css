@@ -1,4 +1,4 @@
-/* DRAGON QUEST STYLE RPG - game23 */
+/* DRAGON'S BANE - game23 (open-world RPG) */
 :root {
   --bg: #0a080c;
   --grass: #2a5c2a;
@@ -75,6 +75,25 @@ body {
 
 #hud .hud-item { color: var(--dim); }
 
+#hud .hud-hp-wrap { display: flex; align-items: center; gap: 8px; }
+
+#hud .hp-bar.mini {
+  display: inline-block;
+  width: 70px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#hud .hp-bar.mini .hp-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  transition: width 0.2s;
+}
+
 #hud .val { color: var(--cyan); font-weight: 700; }
 
 #hud #hud-hp { font-size: 16px; color: var(--green); }
@@ -91,7 +110,7 @@ body {
   align-items: center;
 }
 
-#mute-btn {
+.txt-btn {
   background: rgba(255, 255, 255, 0.1);
   border: none;
   color: var(--dim);
@@ -99,10 +118,11 @@ body {
   border-radius: 6px;
   cursor: pointer;
   font-size: 12px;
+  letter-spacing: 1px;
   pointer-events: auto;
 }
 
-#mute-btn:hover {
+.txt-btn:hover {
   color: var(--text);
   background: rgba(255, 255, 255, 0.2);
 }
@@ -232,17 +252,18 @@ body {
   letter-spacing: 1px;
 }
 
-/* Combat UI */
+/* Combat UI — transparent so the arena art drawn on canvas stays visible */
 #combat-overlay {
   position: absolute;
   inset: 0;
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: rgba(20, 10, 30, 0.95);
+  justify-content: flex-end;
+  background: transparent;
   z-index: 30;
-  padding: 20px;
+  padding: 0 10px 12px;
+  pointer-events: none;
 }
 
 #combat-overlay.visible {
@@ -250,6 +271,8 @@ body {
 }
 
 .combat-panel {
+  pointer-events: auto;
+  width: min(580px, 98%);
   background: rgba(30, 20, 40, 0.9);
   border: 1px solid var(--violet);
   border-radius: 12px;
@@ -280,6 +303,7 @@ body {
 }
 
 .combat-entity .hp-bar {
+  display: block;
   width: 120px;
   height: 8px;
   background: rgba(255, 255, 255, 0.1);
@@ -288,6 +312,7 @@ body {
 }
 
 .combat-entity .hp-fill {
+  display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--green), var(--cyan));
   border-radius: 4px;
@@ -308,15 +333,28 @@ body {
   justify-content: center;
 }
 
+.combat-header .vs {
+  color: var(--dim);
+  font-size: 12px;
+}
+
+#combat-overlay .hint { margin-top: 10px; text-align: center; }
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+
 .combat-log {
   background: rgba(10, 8, 12, 0.5);
   border: 1px solid rgba(157, 77, 255, 0.2);
   border-radius: 8px;
-  padding: 12px;
+  padding: 10px;
   font-size: 13px;
   color: var(--dim);
-  min-height: 80px;
-  max-height: 120px;
+  min-height: 72px;
+  max-height: 92px;
   overflow-y: auto;
   margin-top: 16px;
   width: 100%;
@@ -357,9 +395,9 @@ body {
   background: rgba(30, 20, 40, 0.9);
   border: 1px solid var(--gold);
   border-radius: 12px;
-  padding: 20px;
-  min-width: 300px;
-  max-width: 400px;
+  padding: 18px 20px;
+  min-width: 380px;
+  max-width: 540px;
 }
 
 .town-panel h3 {
@@ -370,10 +408,10 @@ body {
 }
 
 .town-stats {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 18px;
+  margin-bottom: 14px;
   padding: 12px;
   background: rgba(10, 8, 12, 0.5);
   border-radius: 8px;
@@ -390,8 +428,14 @@ body {
 
 .town-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.town-actions .btn {
+  flex: 1 1 auto;
+  font-size: 12px;
+  padding: 10px 12px;
 }
 
 /* Minimap */
@@ -399,13 +443,14 @@ body {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  width: 120px;
-  height: 90px;
+  width: 140px;
+  height: 105px;
   background: rgba(10, 8, 12, 0.8);
   border: 1px solid var(--violet);
   border-radius: 8px;
   z-index: 10;
   pointer-events: none;
+  overflow: hidden;
 }
 
 #minimap canvas {
