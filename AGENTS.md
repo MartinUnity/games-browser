@@ -40,6 +40,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 19 | Neon Bomber | neon grid bomber (Bomberman-style, 2-player versus) |
 | 20 | Neon Lander | neon lunar lander (physics, fuel, wind, moving pads) |
 | 21 | Neon Sentinel | neon missile-command defense (interceptors, cities, MIRVs, seekers, boss carrier) |
+| 22 | Neon Rink | neon air hockey (mallet/puck, nine-rival ladder, ice perks, golden goal, 2-player versus) |
 
 New games go here as the next free number.
 
@@ -51,7 +52,7 @@ New games go here as the next free number.
 - No external assets except MP3s in `audio/` inside the game directory, or
   the shared `assets/audio/` at the repo root (referenced as `../assets/audio/…`
   — works both from `file://` and over HTTP). Shared tracks currently:
-  `menu.mp3`, `dungeon.mp3`, `boss.mp3` (used by games 3, 7, 8, 9, 10, 11;
+  `menu.mp3`, `dungeon.mp3`, `boss.mp3` (used by games 3, 7–11, 13–15, 17–22;
   game11 uses `dungeon.mp3` for its gameplay loop). Music must be CC0
   (OpenGameArt / Liberated Pixel Cup archive), credited in the game's README.
   SFX are synthesized live (exception: game1 has fully procedural music, no MP3s).
@@ -65,7 +66,7 @@ New games go here as the next free number.
 |---|---|
 | `index.html` | Page shell, HUD + menu overlays, script tags |
 | `style.css` | Theme, responsive scaling of the stage (exception: game6 uses an inline `<style>` block) |
-| `<data>.js` | Tuning constants / level definitions (`levels.js`, `stages.js`, `floors.js`, `waves.js`, `sectors.js`, `spells.js`, …) |
+| `<data>.js` | Tuning constants / level definitions (`levels.js`, `stages.js`, `floors.js`, `waves.js`, `sectors.js`, `spells.js`, `rivals.js`, …) |
 | `audio.js` | Music player, Web Audio SFX, highscore storage |
 | `render.js` | All canvas drawing (reads shared state, no game logic) |
 | `game.js` | State, update loop, AI, collisions, input, UI wiring |
