@@ -13,7 +13,23 @@ const path = require("path");
 const vm = require("vm");
 
 const DIR = process.argv[2] || path.resolve(__dirname, "..");
-const ctx = vm.createContext({ Math, JSON, Array, Object, Number, String, console });
+
+// Deterministic sampling: the README quotes the numbers this tool prints, so the
+// whole run is seeded (SEED=n re-rolls it). world.js runs inside the same
+// sandbox, so even encounter rolls come from this stream.
+const SEED = Number(process.env.SEED || 11235813);
+let _st = SEED >>> 0;
+const rand = () => {
+  _st = (_st + 0x6d2b79f5) | 0;
+  let t = _st;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const MathF = Object.create(Math);
+MathF.random = rand;
+
+const ctx = vm.createContext({ Math: MathF, JSON, Array, Object, Number, String, console });
 vm.runInContext(fs.readFileSync(path.join(DIR, "world.js"), "utf8"), ctx, { filename: "world.js" });
 const W = vm.runInContext(
   "({ CFG, TILE, MONSTER, MONSTER_DEFS, ENCOUNTER_TABLES, GEAR, makeMonster, makeBoss, getRandomEncounter })",
@@ -21,7 +37,8 @@ const W = vm.runInContext(
 );
 
 const N = Number(process.env.N || 4000);
-const r3 = () => Math.floor(Math.random() * 3);
+const r3 = () => Math.floor(rand() * 3);
+console.log(`N=${N}  seed=${SEED}`);
 
 // hero base stats — must match newPlayer() + checkLevelUp() in game.js
 const stats = (level) => ({ maxHp: 32 + (level - 1) * 6, atk: 9 + (level - 1) * 2, def: 3 + (level - 1) });
@@ -36,7 +53,7 @@ function fight(level, m, weapon, armor) {
     const d = Math.max(1, atk - Math.floor(m.def / 2) + r3());
     m.hp -= Math.min(d, m.hp);
     if (m.hp <= 0) return { win: true, hpLeft: hp, rounds };
-    if (Math.random() >= DODGE) {
+    if (rand() >= DODGE) {
       const md = Math.max(1, m.atk - Math.floor(def / 2) + r3());
       hp -= Math.min(md, hp);
       if (hp <= 0) return { win: false, hpLeft: 0, rounds };
@@ -57,7 +74,7 @@ function fightSmart(level, m, weapon, armor, tonics) {
       m.hp -= Math.max(1, atk - Math.floor(m.def / 2) + r3());
       if (m.hp <= 0) return true;
     }
-    if (Math.random() >= DODGE) hp -= Math.max(1, m.atk - Math.floor(def / 2) + r3());
+    if (rand() >= DODGE) hp -= Math.max(1, m.atk - Math.floor(def / 2) + r3());
     if (hp <= 0) return false;
   }
   return false;
@@ -127,7 +144,7 @@ for (const tile of ["GRASS", "FOREST", "CAVE"]) {
     while (true) {
       if (hp < h.maxHp * 0.35 && t > 0) { t--; tonics++; hp = Math.min(h.maxHp, hp + Math.round(h.maxHp * W.CFG.TONIC_HEAL)); }
       else { m.hp -= Math.max(1, h.atk - Math.floor(m.def / 2) + r3()); if (m.hp <= 0) { won = true; break; } }
-      if (Math.random() >= DODGE) hp -= Math.max(1, m.atk - Math.floor(h.def / 2) + r3());
+      if (rand() >= DODGE) hp -= Math.max(1, m.atk - Math.floor(h.def / 2) + r3());
       if (hp <= 0) break;
     }
     f++;

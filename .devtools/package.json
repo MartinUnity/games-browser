@@ -1,0 +1,9 @@
+{
+  "name": "games-browser-devtools",
+  "private": true,
+  "description": "Dev-only browser harnesses for the games-browser repo (NOT part of any game).",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.64.1"
+  }
+}

@@ -27,6 +27,7 @@ const G = {
 
   currentTown: null,
   inCastle: false,
+  keepChallenge: false,
   castleWarned: false,
   castleCleared: false,
   grace: 0,
@@ -139,6 +140,8 @@ function buildWorld(seed) {
 
 // ---------- Movement ----------
 
+const MOVEMENT_KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
 function updateOverworld(dt) {
   const p = G.player;
   const k = G.keys;
@@ -182,6 +185,7 @@ function onEnterTile(tx, ty) {
   const tile = tileAtTile(tx, ty);
 
   if (tile !== TILE.TOWN) G.currentTown = null;
+  if (G.keepChallenge && tile !== TILE.CASTLE) backAwayFromKeep();
 
   if (tile === TILE.TOWN) {
     const town = getTownAt(tx, ty);
@@ -240,6 +244,8 @@ function beginCombat(monster, isBoss) {
   addCombatLog(isBoss ? monster.name + " bars your way!" : "A " + monster.name + " attacks!");
   SFX.encounter();
   Music.play("battle");
+  showOverlay("town-overlay", false);   // never leave a shop panel over the arena
+  showOverlay("keep-overlay", false);
   showOverlay("combat-overlay", true);
   updateCombatUI();
   return true;
@@ -418,7 +424,7 @@ function finishCombat() {
 
   G.state = "overworld";
   Music.play("overworld");
-  G.grace = 3;   // a few safe steps before the next encounter
+  G.grace = CFG.GRACE_STEPS;   // a few safe steps before the next encounter
 
   if (result === "fled") addPopup(G.player.x - G.cameraX, G.player.y - G.cameraY - 30, "escaped", "#8b83a8");
   updateHUD();
@@ -601,10 +607,42 @@ function enterCastle(tx, ty) {
     }
     return;
   }
+  // The gate does not start the fight — the hero has to choose it. Stepping on
+  // the keep tile by accident at level 2 should not be a certain death.
+  G.keepChallenge = true;
+  $("keep-name").textContent = CASTLE.name;
+  $("keep-blurb").textContent = keepBlurb();
+  showOverlay("keep-overlay", true);
+  showStatusMessage("The gate of " + CASTLE.name + " stands open.");
+}
+
+function keepBlurb() {
+  const p = G.player;
+  const advice = [];
+  if (p.level < 9) advice.push("come back at level 9 or higher");
+  if ((p.tiers.weapon || 0) < 2 || (p.tiers.armor || 0) < 2) advice.push("buy better steel first");
+  if (!p.items.tonic) advice.push("carry tonics");
+  const kit = p.equipment.weapon.name + " and " + p.equipment.armor.name;
+  return "Level " + p.level + ", " + kit + ", " + p.items.tonic +
+    " tonic" + (p.items.tonic === 1 ? "" : "s") + "." +
+    (advice.length ? " An old soldier at the gate says: " + advice.join(", ") + "." : " You look as ready as you will ever be.");
+}
+
+function challengeBoss() {
+  if (!G.keepChallenge || G.state !== "overworld") return;
+  G.keepChallenge = false;
+  showOverlay("keep-overlay", false);
   G.inCastle = true;
   const boss = makeBoss(G.player.level);
   if (!boss) return;
   beginCombat(boss, true);
+}
+
+function backAwayFromKeep() {
+  if (!G.keepChallenge) return;
+  G.keepChallenge = false;
+  showOverlay("keep-overlay", false);
+  showStatusMessage("You back off from the gate. The keep will keep.");
 }
 
 // ---------- Save / load ----------
@@ -665,11 +703,13 @@ function loadGame() {
   G.kills = data.kills || 0;
   G.castleCleared = !!data.castleCleared;
   G.castleWarned = false;
+  G.keepChallenge = false;
   G.caveAnnounced = false;
   G.currentTown = null;
   G.inCastle = false;
   G.combat = null;
   G.popups = [];
+  G.grace = CFG.GRACE_STEPS;
 
   const t = playerTile();
   const home = getTownAt(t.x, t.y);
@@ -683,6 +723,7 @@ function loadGame() {
   showScreen(null);
   showOverlay("combat-overlay", false);
   showOverlay("town-overlay", false);
+  showOverlay("keep-overlay", false);
   updateHUD();
   Music.play("overworld");
   showStatusMessage("Journey resumed — Level " + G.player.level + ".");
@@ -735,6 +776,7 @@ function startGame() {
   G.popups = [];
   G.currentTown = TOWNS[0].name;   // the hero starts at home, no popup
   G.inCastle = false;
+  G.keepChallenge = false;
   G.caveAnnounced = false;
   G.castleWarned = false;
   G.castleCleared = false;
@@ -753,6 +795,7 @@ function startGame() {
   showScreen(null);
   showOverlay("combat-overlay", false);
   showOverlay("town-overlay", false);
+  showOverlay("keep-overlay", false);
   updateHUD();
 
   Music.play("overworld");
@@ -774,7 +817,9 @@ function toMenu() {
   G.combat = null;
   G.popups = [];
   G.encounterFlash = 0;
+  G.keepChallenge = false;
   showOverlay("combat-overlay", false);
+  showOverlay("keep-overlay", false);
   showOverlay("town-overlay", false);
   Music.play("menu");
   renderScoreList("menu-list");
@@ -813,6 +858,14 @@ function winGame() {
 }
 
 // ---------- Update / HUD ----------
+
+// Scale the 960x600 UI layer (canvas + panels) to whatever the stage ended up as
+function layoutUI() {
+  const stage = $("stage");
+  if (!stage) return;
+  const s = stage.clientWidth / CFG.W;
+  stage.style.setProperty("--ui-s", s > 0 ? s : 1);
+}
 
 function update(dt) {
   G.t += dt;
@@ -984,9 +1037,12 @@ function setupInput() {
     if (document.activeElement && document.activeElement.tagName === "INPUT") return;
     G.keys[e.code] = true;
 
-    // Keep the page from scrolling and stop Space/Enter re-firing a focused button
+    // Keep the page from scrolling. Space on a focused button is swallowed (the
+    // game's own keys cover every action); Enter is left alone so a keyboard
+    // user can tab to SHOP or CONTINUE and actually press it.
+    const onButton = !!(document.activeElement && document.activeElement.tagName === "BUTTON");
     if (e.code === "ArrowUp" || e.code === "ArrowDown" || e.code === "ArrowLeft" || e.code === "ArrowRight" ||
-        e.code === "Space" || e.code === "Enter") {
+        e.code === "Space" || (e.code === "Enter" && !onButton)) {
       e.preventDefault();
     }
 
@@ -999,21 +1055,23 @@ function setupInput() {
     }
     if (e.code === "KeyM") { toggleMute(); return; }
 
-    if (G.state === "menu" && (e.code === "Enter" || e.code === "Space")) { startGame(); return; }
+    if (G.state === "menu" && (e.code === "Space" || (e.code === "Enter" && !onButton))) { startGame(); return; }
 
     if (G.state === "overworld") {
+      if (G.keepChallenge && (e.code === "Space" || (e.code === "Enter" && !onButton))) { challengeBoss(); return; }
+      if (MOVEMENT_KEYS.indexOf(e.code) >= 0 && G.keepChallenge) backAwayFromKeep();
       if (e.code === "KeyQ") showSaveMenu();
       if (e.code === "KeyH") useTonic(false);
     }
 
     if (G.state === "combat") {
-      if (e.code === "Space" || e.code === "KeyA" || e.code === "Enter") playerAttack();
+      if (e.code === "Space" || e.code === "KeyA" || (e.code === "Enter" && !onButton)) playerAttack();
       if (e.code === "KeyF") tryFlee();
       if (e.code === "KeyT") useTonic(true);
     }
 
     if (G.state === "town") {
-      if (e.code === "Enter") leaveTown();
+      if (e.code === "Enter" && !onButton) leaveTown();
     }
   });
 
@@ -1050,6 +1108,9 @@ function setupInput() {
   bind("town-weapon", () => { SFX.click(); buyGear("weapon"); });
   bind("town-armor", () => { SFX.click(); buyGear("armor"); });
 
+  bind("keep-enter", () => { SFX.click(); challengeBoss(); });
+  bind("keep-back", () => { SFX.click(); backAwayFromKeep(); });
+
   bind("save-btn", () => { SFX.click(); saveGame(); });
   bind("save-load-btn", () => { SFX.click(); hideSaveMenu(); loadGame(); });
   bind("save-close-btn", () => { SFX.click(); hideSaveMenu(); });
@@ -1078,6 +1139,8 @@ function gameLoop(time) {
 function init() {
   Render.init();
   setupInput();
+  layoutUI();
+  window.addEventListener("resize", layoutUI);
   // Build a world up front so the menu has something to look at
   buildWorld(20240117);
   G.player = newPlayer();

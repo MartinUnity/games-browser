@@ -39,9 +39,20 @@ body {
 #stage {
   position: relative;
   width: min(100vw - 20px, calc((100vh - 40px) * 1.6));
-  height: min(100vh, calc(100vw / 1.6));
   aspect-ratio: 1.6 / 1;
   overflow: hidden;
+}
+
+/* Everything (canvas + DOM UI) is laid out at the canvas's native 960x600 and
+   scaled as one, so panels can never grow over the arena at small window sizes. */
+#ui {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 960px;
+  height: 600px;
+  transform-origin: 0 0;
+  transform: scale(var(--ui-s, 1));
 }
 
 #game-canvas {
@@ -250,6 +261,7 @@ body {
   font-size: 12px;
   color: var(--dim);
   letter-spacing: 1px;
+  pointer-events: none;
 }
 
 /* Combat UI — transparent so the arena art drawn on canvas stays visible */
@@ -262,7 +274,7 @@ body {
   justify-content: flex-end;
   background: transparent;
   z-index: 30;
-  padding: 0 10px 12px;
+  padding: 0 10px 10px;
   pointer-events: none;
 }
 
@@ -276,7 +288,7 @@ body {
   background: rgba(30, 20, 40, 0.9);
   border: 1px solid var(--violet);
   border-radius: 12px;
-  padding: 20px;
+  padding: 14px 16px;
   min-width: 300px;
   max-width: 400px;
 }
@@ -285,8 +297,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
   border-bottom: 1px solid rgba(157, 77, 255, 0.3);
 }
 
@@ -329,7 +341,7 @@ body {
 .combat-actions {
   display: flex;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 10px;
   justify-content: center;
 }
 
@@ -338,7 +350,7 @@ body {
   font-size: 12px;
 }
 
-#combat-overlay .hint { margin-top: 10px; text-align: center; }
+#combat-overlay .hint { margin-top: 8px; text-align: center; }
 
 .btn:disabled {
   opacity: 0.35;
@@ -350,13 +362,13 @@ body {
   background: rgba(10, 8, 12, 0.5);
   border: 1px solid rgba(157, 77, 255, 0.2);
   border-radius: 8px;
-  padding: 10px;
+  padding: 8px 10px;
   font-size: 13px;
   color: var(--dim);
-  min-height: 72px;
-  max-height: 92px;
+  min-height: 58px;
+  max-height: 74px;
   overflow-y: auto;
-  margin-top: 16px;
+  margin-top: 10px;
   width: 100%;
 }
 
@@ -375,6 +387,56 @@ body {
 .combat-log .kill { color: var(--gold); font-weight: 700; }
 
 /* Town UI */
+/* Keep challenge — transparent like combat, so the keep art stays visible */
+#keep-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent;
+  z-index: 30;
+  padding: 0 10px 10px;
+  pointer-events: none;
+}
+
+#keep-overlay.visible {
+  display: flex;
+}
+
+.keep-panel {
+  pointer-events: auto;
+  width: min(520px, 96%);
+  background: rgba(38, 14, 18, 0.92);
+  border: 1px solid var(--red, #ff5d4d);
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.keep-panel h3 {
+  margin: 0 0 6px;
+  color: #ff5d4d;
+  letter-spacing: 2px;
+  font-size: 16px;
+}
+
+.keep-blurb {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.keep-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
 #town-overlay {
   position: absolute;
   inset: 0;

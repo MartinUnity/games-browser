@@ -704,12 +704,12 @@ const Render = (() => {
     }
     ctx.restore();
 
-    // Floating combat numbers
+    // Floating combat numbers — kept clear of the name plates below them
     if (c.popups && c.popups.length) {
       ctx.textAlign = "center";
       for (const p of c.popups) {
         const bx = p.who === "hero" ? heroX : monX;
-        const by = groundY - (p.who === "hero" ? 104 : r * 2 + 14) - (1 - p.life) * 28;
+        const by = groundY - (p.who === "hero" ? 136 : r * 2 + 46) - (1 - p.life) * 28;
         ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.7));
         ctx.font = "700 " + (p.text.length > 4 ? 16 : 24) + "px " + FONT;
         ctx.fillStyle = "rgba(0,0,0,0.6)";

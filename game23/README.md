@@ -24,6 +24,7 @@ python3 -m http.server 8080   # -> http://localhost:8080
 |---|---|
 | `Arrows` / `WASD` | Walk (roads are faster, forests slower) |
 | `H` | Drink a tonic (out of combat) |
+| `Enter` / `Space` | Face the Dragon Lord (while standing at his gate) |
 | `Space` / `A` / `Enter` | Attack (in combat) |
 | `T` | Drink a tonic (in combat — costs you the turn) |
 | `F` | Flee (in combat — not from the Dragon Lord) |
@@ -32,9 +33,11 @@ python3 -m http.server 8080   # -> http://localhost:8080
 | `P` / `Esc` | Pause / resume |
 | `M` | Mute / unmute |
 
-Every key also has a button (`SAVE`, `MUTE`, `ATTACK`, `TONIC`, `FLEE`, inn and
-shop buttons), and the house icon returns to the game menu. On the menu screen
-`Enter` starts a new game, and `CONTINUE` is disabled while no save exists.
+Every key also has a button (`SAVE`, `MUTE`, `ATTACK`, `TONIC`, `FLEE`, inn,
+shop and the keep's `FACE THE DRAGON LORD` buttons), and the house icon returns
+to the game menu. On the menu screen `Enter` starts a new game, and `CONTINUE` is
+disabled while no save exists. A keyboard-only player can `Tab` to any button and
+press `Enter` to work it.
 
 ## Gameplay
 
@@ -45,8 +48,11 @@ shop buttons), and the house icon returns to the game menu. On the menu screen
   seed and rebuilds the same land.
 - Terrain: grass, forest, water, mountain, road, bridge, town, cave, castle.
   Water and mountains block you; roads speed you up, forests slow you down.
-- Lakes get a bridge through them and the towns are joined by roads, so every
-  seed stays walkable from end to end.
+- Lakes get a bridge through them and the towns are joined by roads; after the
+  map is built, `carveConnections()` runs a flood fill from Start Town and cuts a
+  bridge or a pass to anything it cannot reach. Every one of the 2000 seeds
+  checked by `tools/play.js --reach` has all five towns, both caves and the keep
+  walkable from the start.
 - A minimap in the top-right shows the whole world, the towns, the keep and you.
 
 | Terrain | Move cost | Encounter rate |
@@ -74,7 +80,7 @@ your level can appear, so a level-1 wanderer meets Slimes but never a Mimic.
 | Forest Keep | (6, 22) | South-west, through the trees |
 | Southport | (33, 22) | South-east port town |
 | Cave mouths | (5, 6), (25, 25) | Highest encounter rates, toughest tables |
-| **Dragon Keep** | (36, 28) | The Dragon Lord — approach and he comes out |
+| **Dragon Keep** | (36, 28) | The Dragon Lord — the gate asks first, he does not |
 
 Towns are safe and open a panel with your stats and five actions. Nothing in
 town is free — that is what gold is for:
@@ -89,7 +95,11 @@ town is free — that is what gold is for:
 
 Each shop only offers the *next* tier up, and buttons grey out when you cannot
 pay. Caves announce themselves once; the keep warns you the first time you come
-into sight of it.
+into sight of it. Stepping onto the keep tile does **not** start the boss fight:
+a panel reads back your level, steel and tonics and tells you what you still
+lack. `Enter` (or the button) starts the fight; any movement key walks you back
+off. That matters because the Dragon Lord cannot be fled from — without the gate
+one wrong step at level 2 is a certain death.
 
 ### Combat
 
@@ -143,32 +153,30 @@ Lord. The top ten scores are kept with three-letter initials.
 
 Winning at the keep is a function of preparation. `tools/combat-sim.js` loads the
 real monster tables, tier gate, gear and boss formula straight out of `world.js`,
-so the numbers below cannot drift from the game:
+and runs a seeded Monte-Carlo (`N=8000 node tools/combat-sim.js`, seed printed on
+the first line), so the numbers below cannot drift from the game:
 
 | Hero at the keep (full HP) | Win rate |
 |---|---|
 | Level 8, no gear | 0% |
 | Level 8, Short Sword + Leather Coat | 2% |
-| Level 9, Short Sword + Leather Coat + 1 tonic | 32% |
+| Level 9, Short Sword + Leather Coat + 1 tonic | 31% |
 | Level 9, Long Sword + Chain Mail + 2 tonics | 100% |
-| Level 10, Long Sword + Chain Mail, no tonics | 43% |
+| Level 10, Long Sword + Chain Mail, no tonics | 44% |
 | Level 10, Flame Blade + Mirror Mail | 100% |
 | Level 12, Flame Blade + Mirror Mail | 100% |
 
 Field fights are almost never lethal — the road charges you in HP, not in lives.
-Mean HP lost per fight without gear: Slime 3-14%, Goblin 9-20%, Wolf 12-30%,
-Skeleton 14-52%, Zombie 32-68%, Orc 37-75%, Mimic 38-81%. That attrition is what
-the inn and the tonic seller are for; a grass grind spends about one tonic every
-three or four fights.
+Mean HP lost per winning fight without gear, L1 to L12: Slime 3-14%, Goblin 9-20%, Wolf 12-31%, Skeleton 14-52%, Zombie 32-67%, Orc 37-75%, Mimic 38-81%, and a cave Dragon 75-90%. That attrition is what the inn and the tonic seller are for; over a whole grind the sim drinks one tonic every 6 grass fights, every 2.4 forest fights, and about one per fight in the caves.
 
 Where the EXP and gold come from:
 
-| Grinding here | EXP / kill | Gold / kill | Fights to L8 |
-|---|---|---|---|
-| Grass | 14 | 9 | 64 |
-| Road | 18 | 12 | — |
-| Forest | 25 | 16 | 51 |
-| Cave | 56 | 39 | 36 — but a Dragon waits in ~6% of those fights |
+| Grinding here | EXP / kill | Gold / kill | Fights to L8 | to L10 |
+|---|---|---|---|---|
+| Grass | 14 | 9 | 65 | 124 |
+| Road | 18 | 12 | — | — |
+| Forest | 25 | 16 | 48 | 95 |
+| Cave | 57 | 38 | 27 | 50 — but a Dragon waits in ~6% of those fights |
 
 The full gear ladder costs 1890 gold, mid gear (Long Sword + Chain Mail) 500, so
 a level-9 hero who has been paying for inns and tonics has to choose between the
@@ -186,9 +194,11 @@ slots so future systems can be added without breaking old saves.
 
 ## Features
 
-- 40x30 seeded, procedurally generated open world with roads, bridges and
-  guaranteed town-to-keep connectivity
-- Free walking with per-axis collision, terrain speed costs and a follow camera
+- 40x30 seeded, procedurally generated open world with roads, bridges and a
+  post-generation pass that proves every town, cave and the keep are reachable
+- Free walking with per-axis collision, terrain speed costs and a follow camera;
+  the 960x600 stage and its DOM HUD scale as one layer, so the layout holds at
+  any window size down to phone width
 - Random encounters weighted per terrain and gated by monster tier, with
   post-fight grace steps
 - Turn-based combat with damage variance, dodge, flee, tonics, hurt flashes,
@@ -197,7 +207,8 @@ slots so future systems can be added without breaking old saves.
   brute, beast, spider, chest/mimic, ghost, imp, dragon)
 - Five towns with an inn, a tonic seller and a tiered weapon/armour merchant;
   gear shows up on the hero sprite and in the HUD
-- Two cave dungeons with their own tables, plus the Dragon Keep boss
+- Two cave dungeons with their own tables, plus the Dragon Keep and its gate
+  challenge (the boss fight is a choice, and the Dragon Lord refuses FLEE)
 - EXP curve, levels, gold, HUD with HP and EXP bars, cached minimap
 - Persistent single save + top-10 high scores in localStorage
 - Win condition, game-over screen, pause menu, mute
@@ -207,16 +218,17 @@ slots so future systems can be added without breaking old saves.
 
 | File | Purpose |
 |---|---|
-| `index.html` | Page shell, HUD, combat/town/save/pause/menu overlays |
+| `index.html` | Page shell, HUD, combat/town/keep/save/pause/menu overlays, all inside one `#ui` scaling layer |
 | `style.css` | RPG theme, stage scaling, HUD + overlay styling |
 | `world.js` | `CFG`, tiles, `GEAR`, monster definitions and tiers, encounter tables, towns/keep/caves, `generateWorld(seed)` |
 | `audio.js` | MP3 music wrapper, Web Audio SFX, `SaveSystem` (save + high scores) |
 | `render.js` | World cache and tile painting, hero (gear-aware), combat arena, monsters, minimap, effects |
 | `game.js` | State machine, movement, encounters, combat, shops, saving, input, loop |
 | `ASSETS.md` | CC0 asset packs and how to wire them in |
-| `tools/smoke.js` | headless smoke test — stubs DOM/canvas/localStorage and plays a run |
-| `tools/combat-sim.js` | Monte-Carlo balance probe, reads the real `world.js` data |
-| `tools/play.js` | scripted walk-and-fight bot (slow and currently unreliable, kept for reference) |
+| `tools/harness.js` | shared headless boot: stub DOM, canvas, audio and localStorage, then loads the real scripts |
+| `tools/smoke.js` | headless smoke test — plays a whole run (menu, fight, shop, save, boss, death) through the harness |
+| `tools/combat-sim.js` | Monte-Carlo balance probe, reads the real `world.js` data; seeded, so the numbers in the Balance section reproduce exactly (`N=8000` prints them) |
+| `tools/play.js` | seeded playthrough bot — `--reach` proves connectivity over thousands of seeds, and full runs walk, fight, shop and beat the Dragon Lord headlessly |
 | `../assets/audio/` | Shared CC0 music tracks |
 
 Script load order: `world.js`, `audio.js`, `render.js`, `game.js`.

@@ -265,7 +265,73 @@ function generateWorld(seed = 42) {
     }
   }
 
+  // Landmarks can still end up sealed in by a lake or a range — cut the
+  // cheapest corridor so every seed is walkable end to end.
+  carveConnections(map);
+
   return map;
+}
+
+// Anything not reachable from Start Town on foot gets a corridor: Dijkstra over
+// the whole map where blocked tiles are expensive, so the cut goes through the
+// thinnest stretch of water or rock (bridges over lakes, passes through ranges).
+function carveConnections(map) {
+  const WW = CFG.WORLD_W, WH = CFG.WORLD_H;
+  const at = (x, y) => map[y][x];
+  const openTile = (t) => t !== TILE.WATER && t !== TILE.MOUNTAIN;
+  const blocked = (t) => t === TILE.WATER || t === TILE.MOUNTAIN;
+
+  const reachableFrom = (sx, sy) => {
+    const seen = new Set([sy * WW + sx]);
+    const q = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy;
+        if (nx <= 0 || nx >= WW - 1 || ny <= 0 || ny >= WH - 1) continue;
+        if (!openTile(at(nx, ny)) || seen.has(ny * WW + nx)) continue;
+        seen.add(ny * WW + nx);
+        q.push([nx, ny]);
+      }
+    }
+    return seen;
+  };
+
+  for (const target of [...TOWNS.slice(1), CAVE, CAVE2, CASTLE]) {
+    const reached = reachableFrom(TOWNS[0].x, TOWNS[0].y);
+    if (reached.has(target.y * WW + target.x)) continue;
+
+    // cheapest route from the landmark to any already-reachable tile
+    const cost = new Map([[target.y * WW + target.x, 0]]);
+    const prev = new Map();
+    const q = [{ x: target.x, y: target.y, d: 0 }];
+    let hit = null;
+    while (q.length) {
+      let bi = 0;
+      for (let i = 1; i < q.length; i++) if (q[i].d < q[bi].d) bi = i;
+      const cur = q.splice(bi, 1)[0];
+      if (cur.d > (cost.get(cur.y * WW + cur.x) ?? Infinity)) continue;
+      if (reached.has(cur.y * WW + cur.x)) { hit = cur; break; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cur.x + dx, ny = cur.y + dy;
+        if (nx <= 0 || nx >= WW - 1 || ny <= 0 || ny >= WH - 1) continue;
+        const t = at(nx, ny);
+        const nd = cur.d + (blocked(t) ? 5 : 1);
+        if (nd < (cost.get(ny * WW + nx) ?? Infinity)) {
+          cost.set(ny * WW + nx, nd);
+          prev.set(ny * WW + nx, cur.y * WW + cur.x);
+          q.push({ x: nx, y: ny, d: nd });
+        }
+      }
+    }
+    if (!hit) continue;
+
+    for (let k = hit.y * WW + hit.x; prev.has(k); k = prev.get(k)) {
+      const x = k % WW, y = Math.floor(k / WW);
+      if (at(x, y) === TILE.WATER) map[y][x] = TILE.BRIDGE;
+      else if (at(x, y) === TILE.MOUNTAIN) map[y][x] = TILE.GRASS;
+    }
+  }
 }
 
 // Build a monster instance scaled to the hero's level

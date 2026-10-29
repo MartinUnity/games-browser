@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dragon's Bane</title>
   <meta name="description" content="Open-world RPG adventure. Explore a tile world, fight turn-based battles, buy steel in town, level up, and slay the Dragon Lord." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230a080c'/%3E%3Cpath d='M50 14 L59 30 L59 60 L41 60 L41 30 Z' fill='%23ffd44d'/%3E%3Crect x='28' y='60' width='44' height='8' rx='3' fill='%23ff6b6b'/%3E%3Crect x='44' y='68' width='12' height='18' rx='3' fill='%23ffd44d'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="stage">
+   <div id="ui">
     <canvas id="game-canvas"></canvas>
 
     <!-- Exp Bar -->
@@ -75,6 +77,19 @@
         </div>
         <div class="combat-log" id="combat-log"></div>
         <div class="hint">SPACE / A ATTACK &middot; T TONIC &middot; F FLEE</div>
+      </div>
+    </div>
+
+    <!-- Keep challenge Overlay -->
+    <div id="keep-overlay">
+      <div class="keep-panel">
+        <h3 id="keep-name">Dragon Keep</h3>
+        <p class="keep-blurb" id="keep-blurb">The Dragon Lord waits within.</p>
+        <div class="keep-actions">
+          <button class="btn pink" id="keep-enter">FACE THE DRAGON LORD</button>
+          <button class="btn" id="keep-back">WALK AWAY</button>
+        </div>
+        <div class="hint">ENTER TO ATTACK &middot; ANY MOVEMENT KEY BACKS OFF</div>
       </div>
     </div>
 
@@ -147,6 +162,7 @@
       </div>
       <a class="back-link" href="../index.html" title="Back to game menu">&#127968; game menu</a>
     </div>
+   </div>
   </div>
 
   <script src="world.js"></script>
