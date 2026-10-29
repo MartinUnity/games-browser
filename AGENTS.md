@@ -41,6 +41,7 @@ sync-to-pv.sh   # rsync-to-deployment script
 | 20 | Neon Lander | neon lunar lander (physics, fuel, wind, moving pads) |
 | 21 | Neon Sentinel | neon missile-command defense (interceptors, cities, MIRVs, seekers, boss carrier) |
 | 22 | Neon Rink | neon air hockey (mallet/puck, nine-rival ladder, ice perks, golden goal, 2-player versus) |
+| 23 | Dragon Quest | open-world RPG (tile-based exploration, turn-based combat, leveling, towns, monsters) |
 
 New games go here as the next free number.
 
