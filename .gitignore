@@ -1,0 +1,4 @@
+# dev tooling: installed deps, npm cache and scratch logs stay local
+.devtools/node_modules/
+.devtools/.npm-cache/
+.devtools/logs/
