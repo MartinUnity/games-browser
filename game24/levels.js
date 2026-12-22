@@ -8,7 +8,7 @@
 const CFG = {
   W: 960,              // logical canvas width
   H: 600,              // logical canvas height
-  CELL_MAX: 36,        // max cell size in px
+  CELL_MAX: 64,        // max cell size in px
   CELL_MIN: 18,        // min cell size in px
   CLUE_PAD: 8,         // padding around clues
   GRID_GAP: 4,         // gap between cells

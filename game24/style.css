@@ -63,7 +63,7 @@ body {
   position: absolute;
   top: 10px;
   left: 12px;
-  right: 134px;
+  right: 184px; /* clear the topbar: 4x34px buttons + gaps + right offset */
   display: flex;
   justify-content: space-between;
   align-items: flex-start;

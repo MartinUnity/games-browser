@@ -108,7 +108,9 @@ const Audio = {
     if (!this.ctx || this.musicOn) return;
     this.musicOn = true;
     // Use shared menu.mp3 track
-    this.music = new Audio("../assets/audio/menu.mp3");
+    // window.Audio: the native constructor — the local `Audio` binding above
+    // shadows it, so a bare `new Audio()` throws "Audio is not a constructor".
+    this.music = new window.Audio("../assets/audio/menu.mp3");
     this.music.loop = true;
     this.music.volume = 0.22;
     this.music.play().catch(() => { /* autoplay blocked */ });

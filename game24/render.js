@@ -127,8 +127,7 @@ function drawGrid(puzzle, cellStates, layout, time) {
 
 /* ----------------------------------------------------------------- clues -- */
 function drawClues(puzzle, clues, layout, cellStates, time) {
-  const { gridX, gridY, cellSize, cols, rows } = layout;
-  const clueFontSize = Math.max(10, cellSize * 0.35);
+  const { gridX, gridY, cellSize, cols, rows, clueFontSize, clueSlot } = layout;
   ctx.font = `bold ${clueFontSize}px "Segoe UI", Arial, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -145,11 +144,11 @@ function drawClues(puzzle, clues, layout, cellStates, time) {
       ctx.shadowBlur = 8;
     }
 
-    // Draw clue numbers right-aligned
+    // Draw clue numbers right-aligned, one slot per number
     let x = gridX - CFG.CLUE_PAD;
     for (let i = clue.length - 1; i >= 0; i--) {
       ctx.fillText(clue[i], x, y);
-      x -= clueFontSize * 1.2;
+      x -= clueSlot;
     }
     ctx.shadowBlur = 0;
   }
@@ -166,11 +165,11 @@ function drawClues(puzzle, clues, layout, cellStates, time) {
       ctx.shadowBlur = 8;
     }
 
-    // Draw clue numbers bottom-aligned
+    // Draw clue numbers bottom-aligned, one slot per number
     let y = gridY - CFG.CLUE_PAD;
     for (let i = clue.length - 1; i >= 0; i--) {
       ctx.fillText(clue[i], x, y);
-      y -= clueFontSize * 1.2;
+      y -= clueSlot;
     }
     ctx.shadowBlur = 0;
   }
