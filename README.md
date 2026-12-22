@@ -31,6 +31,7 @@ landing page).
 | **Neon Sentinel** | [`game21/`](game21/) | Neon missile-command defense — 9 waves, MIRVs, dodging seekers, smart bombs, the Core Carrier |
 | **Neon Rink** | [`game22/`](game22/) | Neon air hockey — 9-rival ladder, ice currents, golden-goal overtime, 2-player versus |
 | **Dragon's Bane** | [`game23/`](game23/) | Open-world RPG — seeded tile world, turn-based combat, leveling, inns and a gear shop, caves, tiered monsters, a scaling Dragon Lord |
+| **Neon Nonogram** | [`game24/`](game24/) | Neon picross logic puzzle — fill cells based on clues to reveal hidden pictures, 12 puzzles from 5x5 to 15x15 |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level
