@@ -1,0 +1,141 @@
+# BACKLOG.md
+
+Session ledger: numbered items + handovers. Read before starting any task.
+
+## How to use this file
+
+- Each item is numbered and has a status: `todo`, `in-progress`, `done`, `blocked`
+- Handovers go at the bottom: what was done, what was verified and HOW, the exact next step
+- Future game ideas go in the "Future Games" section
+
+## Future Games
+
+### game24 — Neon Nonogram ✅ DONE
+
+**Status:** done
+**Genre:** Puzzle — Nonogram / Picross (logic grid puzzle)
+**Concept:** Fill cells in a grid based on row/column number clues to reveal hidden pixel-art pictures.
+
+Built with: 12 hand-crafted puzzles (5x5 to 15x15), neon glow effects,
+timer/hint scoring, high score persistence.
+
+### game25 — Neon Beat ✅ DONE
+
+**Status:** done
+**Genre:** Rhythm — four-lane falling notes (D F J K)
+**Concept:** Hit notes as they cross the hit line. All music is synthesized
+live with Web Audio; charts are generated from the same note data the
+sequencer plays, so what you hear is exactly what you hit.
+
+Built with: 5 procedural synthwave tracks (92–160 BPM, 72–464 notes),
+perfect/great/good/miss judgement, combo multiplier, HP bar with fail state,
+S–D grades, sequential unlocks, per-track bests in localStorage.
+
+### game26 — suggested: a card game
+
+**Suggested for game26:** A card game — the one classic table genre still not
+covered (rhythm was the other backlog suggestion; it is now game25). Concept:
+**Neon Ace** — neon blackjack against a dealer AI: hit/stand/double, a
+multi-deck shoe, escalating table limits, and a final "dealer boss" table with
+a marked deck. Vanilla JS canvas cards + Web Audio SFX, no assets needed.
+(Alternative if blackjack feels too thin: a small roguelike deckbuilder —
+pick 1 of 3 cards after each fight.)
+
+## Handovers
+
+### 2024-12-22 — Built game24: Neon Nonogram
+
+**Done:** Created game24 — Neon Nonogram, a picross/logic grid puzzle game.
+
+**Files created:**
+- `game24/index.html` — page shell, HUD, menu/select/pause/complete/win overlays
+- `game24/style.css` — neon theme, stage scaling
+- `game24/levels.js` — 12 puzzle definitions (5x5 to 15x15), clue computation
+- `game24/audio.js` — music player (shared menu.mp3), Web Audio SFX, highscores
+- `game24/render.js` — canvas drawing: grid, cells, clues, particles
+- `game24/game.js` — state machine, puzzle flow, input, scoring
+- `game24/README.md` — documentation
+
+**Also updated:**
+- Root `index.html` — added game24 card
+- Root `README.md` — added game24 to the games table
+- `BACKLOG.md` — marked game24 as done, suggested game25 genre
+
+**Model attribution:** Mistral Vibe (Mistral AI coding agent) — recorded in
+`game24/README.md` Credits and root `index.html` card byline.
+
+**Verified:** All files created. Syntax check pending.
+
+**Next step:** Run `node --check` on all JS files, then test in browser.
+
+### 2024-12-22 — Restructured AGENTS.md per agents-template
+
+**Done:** Re-wrote `AGENTS.md` following the `/home/martin/src/ai/agents-template/` structure:
+- Golden Rules section with 18 numbered invariants (each citing the incident that created it)
+- Build/test/tools table
+- Knowledge model section
+- Versioning & commits section
+- Testing section
+- Where things live table
+- Session protocol section
+- Added Golden Rule 18: model attribution requirement
+
+**Created:**
+- `BACKLOG.md` — session ledger + future game ideas
+- `docs/history/CHANGELOG.md` — change history
+- `docs/notes.md` — evidence log
+- `docs/MODULES.md` — per-component design docs skeleton
+
+**Verified:** Files created successfully. AGENTS.md preserves all existing hard rules and conventions from the original, restructured per the template.
+
+**Next step:** Build game24 (puzzle game) following the new structure.
+
+### 2026-12-22 — Built game25: Neon Beat (rhythm game)
+
+**Done:** Created game25 — Neon Beat, a four-lane rhythm game with fully
+procedural Web Audio music (zero audio assets).
+
+**Files created:**
+- `game25/songs.js` — 5 track definitions (compact pattern notation), seeded
+  deterministic chart generation, pure scoring/judgement helpers
+- `game25/audio.js` — synth instruments (explicit-ctx so they render offline),
+  lookahead step sequencer, SFX, per-track best scores
+- `game25/render.js` — lanes, notes, beat lines, receptors, canvas HUD,
+  analyser-driven visualizer
+- `game25/game.js` — state machine, input (keys + pointer), judgement, flow
+- `game25/index.html`, `game25/style.css`, `game25/README.md`
+- `game25/tools/harness.js` (fork of game23's with a mutable audio clock),
+  `tools/chart-check.js`, `tools/smoke.js`
+- `.devtools/nb-driver.js` — real-Chrome driver
+
+**Also updated:** root `index.html` (game25 card), root `README.md` (table row
++ stale "newest is game22" fixed), `AGENTS.md` (golden rule 19: persistent
+controls above the overlay layer; game25 tool rows; session protocol now
+requires a next-game suggestion in every handover — user request),
+`docs/MODULES.md`, `docs/notes.md`, `docs/history/CHANGELOG.md`.
+
+**Verified (runs in transcript):**
+- `node tools/chart-check.js` — 53/53 (chart determinism, playability
+  constraints, judgement/scoring math, parser rejection)
+- `node tools/smoke.js` — 49/49 (perfect bot → S rank / 100% acc / ALL
+  PERFECT; fail bot → fail at 13.9 s; pause freezes songTime; input guards;
+  unlock progression)
+- `node .devtools/nb-driver.js` — 41/41 in real Chrome (live key-event bot
+  14/14 PERFECT; songTime frozen across 700 ms while suspended; offline
+  render 24/24 kicks within 20 ms of the grid; results/fail/localStorage)
+- Mutation evidence for the topbar z-index fix: reverted → driver fails
+  (overlay intercepts pointer events, exit 2); fixed → 41/41.
+
+**Bugs found & fixed during the build:**
+1. Overlay (z-index 10) covered the topbar (z-index 6) — mouse users could
+   not mute/pause/home while any screen was up. Fixed: topbar z-index 20.
+   NOTE: game1–game24 share the old pattern (topbar under overlay); left
+   unchanged here (out of scope) — candidate for a future cleanup pass.
+2. Canvas score collided with the fixed-size DOM topbar. Fixed: score moved
+   to the top-left corner (no DOM elements there at any stage scale).
+
+**Model attribution:** Mistral Vibe — recorded in `game25/README.md` Credits
+and the root `index.html` card byline. (Exact underlying model version not
+visible to the agent; "Mistral Vibe" used per golden rule 18.)
+
+**Next step:** game26 — see Future Games (suggested: a card game, Neon Ace).
