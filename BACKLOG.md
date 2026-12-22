@@ -173,3 +173,39 @@ pass. Golden rules 20–21 added to AGENTS.md.
 
 **Next step:** user re-tests game24 in a desktop browser. Future games per
 Future Games section (game26 suggestion: Neon Ace card game).
+
+### 2026-12-22 — Fixed game25: blind-mash exploit (ghost-tap penalty, rule 22)
+
+**User report:** press+release D+F+J+K as fast as possible, never look at the
+screen → all 5 tracks cleared. (Holding keys was already blocked by the
+`e.repeat` guard; rapid press+release was the hole — empty presses were free.)
+
+**Done:** Empty presses are no longer free. A mid-song press with no note in
+the ±140 ms window is a ghost tap: combo reset, HP −2 × track drain,
+`counts.empty++`, counts in the accuracy denominator, FC/AP flags require
+zero ghost taps, and it can fail the track. Count-in (t < 0) and
+post-last-note presses stay free; the pointer path penalizes identically.
+Results screen shows the Empty count; menu/fail hints warn against mashing.
+New `game25/tools/mash-check.js` (28 checks) + 3 new chart-check checks.
+Golden rule 22 added to AGENTS.md.
+
+**Verified (runs in transcript):**
+- Pre-fix: mash-check fails 14/28 — mash bots @60 ms and @200 ms clear all 5
+  tracks (state=results, miss=0, hp=100); ghost taps free (combo/HP
+  untouched); chart-check fails its 2 new mutation checks; smoke baseline
+  49/49.
+- Post-fix: chart-check 56/56, smoke 49/49, mash-check 28/28 (mash bots fail
+  every track in 0.5–14 s at both rates; timed bot clears all 5 at S/100%/
+  empty=0), nb-driver 41/41 in real Chrome. `node --check` on all edited JS.
+
+**Files:** `game25/game.js` (ghostTap, hitLane, counts.empty, res-empty),
+`game25/songs.js` (CFG.GHOST_HP, accuracyOf, isFullCombo, isAllPerfect),
+`game25/index.html` (hints + Empty row), `game25/tools/mash-check.js` (new),
+`game25/tools/chart-check.js` (+3), `game25/README.md`, `AGENTS.md` (rule 22 +
+tool rows), `docs/MODULES.md`, `docs/history/CHANGELOG.md`, `BACKLOG.md`.
+
+**Next step:** user re-tests game25 in a desktop browser — mashing should now
+fail within seconds; normal play should feel unchanged apart from occasional
+ghost-tap penalties. Work is committed on branch `fix-game25-anti-mash`
+(local only; push/PR on user request). Future games per Future Games section
+(game26 suggestion: Neon Ace card game).

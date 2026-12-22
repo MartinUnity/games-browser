@@ -156,6 +156,23 @@ check("isFullCombo / isAllPerfect",
   isFullCombo({ miss: 0 }) === true && isFullCombo({ miss: 1 }) === false &&
   isAllPerfect({ perfect: 5 }, 5) === true && isAllPerfect({ perfect: 4 }, 5) === false);
 
+// anti-mash (rule 22): ghost taps — presses with no note in the window —
+// count against accuracy and the combo flags. Against the pre-fix code the
+// first and third checks below FAIL (empty presses were free).
+check("accuracyOf counts ghost taps in the denominator",
+  Math.abs(accuracyOf({ perfect: 10, great: 0, good: 0, miss: 0, empty: 10 }, 10) - 50) < 1e-9,
+  String(accuracyOf({ perfect: 10, great: 0, good: 0, miss: 0, empty: 10 }, 10)));
+check("accuracyOf without an empty field is unchanged (backward compat)",
+  accuracyOf({ perfect: 10, great: 0, good: 0, miss: 0 }, 10) === 100 &&
+  Math.abs(accuracyOf({ perfect: 1, great: 1, good: 1, miss: 1 }, 4) - 52.5) < 1e-9);
+check("isFullCombo / isAllPerfect require zero ghost taps",
+  isFullCombo({ miss: 0, empty: 2 }) === false &&
+  isFullCombo({ miss: 0, empty: 0 }) === true &&
+  isFullCombo({ miss: 0 }) === true &&
+  isAllPerfect({ perfect: 5, empty: 1 }, 5) === false &&
+  isAllPerfect({ perfect: 5, empty: 0 }, 5) === true &&
+  isAllPerfect({ perfect: 5 }, 5) === true);
+
 // pitch helpers
 check("midiToFreq(69) = 440", Math.abs(midiToFreq(69) - 440) < 1e-9);
 check("degreeToMidi octave wrap",
