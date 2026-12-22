@@ -209,13 +209,14 @@ function drawHud(time) {
   const acc = judged ? accuracyOf(G.counts, judged) : 100;
   ctx.fillText(`ACC ${acc.toFixed(1)}%`, 24, 62);
 
-  // Score (top right)
-  ctx.textAlign = "right";
-  ctx.font = `bold 34px ${MONO}`;
+  // Score (top left, under the title — the top-right corner belongs to the
+  // DOM topbar, which stays fixed-size while canvas coordinates scale)
+  ctx.textAlign = "left";
+  ctx.font = `bold 32px ${MONO}`;
   ctx.fillStyle = "#eaf6ff";
   ctx.shadowColor = "rgba(0, 240, 255, 0.6)";
   ctx.shadowBlur = 10;
-  ctx.fillText(String(G.score).padStart(6, "0"), CFG.W - 24, 44);
+  ctx.fillText(String(G.score).padStart(6, "0"), 24, 102);
   ctx.shadowBlur = 0;
 
   // Combo (center)
@@ -238,8 +239,8 @@ function drawHud(time) {
     ctx.restore();
   }
 
-  // Health bar (left, vertical)
-  const hx = 28, hy = 140, hh = 320, hw = 16;
+  // Health bar (left, vertical — below the score read-out)
+  const hx = 28, hy = 170, hh = 290, hw = 16;
   ctx.strokeStyle = "rgba(139, 147, 184, 0.4)";
   ctx.lineWidth = 1;
   ctx.strokeRect(hx, hy, hw, hh);

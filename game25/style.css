@@ -58,13 +58,16 @@ body {
 }
 
 /* ---------- Top-right controls ---------- */
+/* z-index above #overlay (10): the topbar must stay clickable while any
+ * screen is up, otherwise the overlay swallows mute/pause/home clicks
+ * (found by .devtools/nb-driver.js — see AGENTS.md golden rule 19). */
 #topbar {
   position: absolute;
   top: 10px;
   right: 12px;
   display: flex;
   gap: 8px;
-  z-index: 6;
+  z-index: 20;
 }
 
 .icon-btn {
