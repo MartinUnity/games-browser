@@ -34,6 +34,7 @@ const CFG = {
   HEALTH_MAX: 100,
   COUNT_IN_BEATS: 4,
   MIN_LANE_GAP: 0.2,    // min seconds between two notes in the same lane
+  GHOST_HP: 2,          // HP drain per ghost tap (x song drain) — anti-mash, rule 22
   KEY_LANES: {
     "d": 0, "f": 1, "j": 2, "k": 3,
     "arrowleft": 0, "arrowdown": 1, "arrowup": 2, "arrowright": 3,
@@ -301,13 +302,15 @@ function comboMultiplier(combo) {
 }
 
 function accuracyOf(counts, totalNotes) {
-  if (!totalNotes) return 0;
+  // Ghost taps (empty presses) add to the denominator — mashing tanks accuracy.
+  const total = totalNotes + (counts.empty || 0);
+  if (!total) return 0;
   const weighted =
     counts.perfect * JUDGE_ACC.perfect +
     counts.great * JUDGE_ACC.great +
     counts.good * JUDGE_ACC.good +
     counts.miss * JUDGE_ACC.miss;
-  return (weighted / totalNotes) * 100;
+  return (weighted / total) * 100;
 }
 
 function gradeFor(acc) {
@@ -318,5 +321,7 @@ function gradeFor(acc) {
   return "D";
 }
 
-function isFullCombo(counts) { return counts.miss === 0; }
-function isAllPerfect(counts, total) { return total > 0 && counts.perfect === total; }
+function isFullCombo(counts) { return counts.miss === 0 && !counts.empty; }
+function isAllPerfect(counts, total) {
+  return total > 0 && counts.perfect === total && !counts.empty;
+}

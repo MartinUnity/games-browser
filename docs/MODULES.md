@@ -35,18 +35,22 @@ generated from the same note data — one clock for audio, notes and judgement.
 
 **State shape:** `G` — state (menu\|select\|playing\|paused\|results\|fail),
 song, notes[] ({time, lane, midi, judged, result, hitDelta}), missCursor,
-score, combo/maxCombo, counts {perfect,great,good,miss}, health,
-laneFlash/lanePress, particles/rings/floaters, result. `Music` — song,
-playing/paused, startTime, step/stepTime/stepDur;
+score, combo/maxCombo, counts {perfect,great,good,miss,empty} (empty = ghost
+taps, rule 22), health, laneFlash/lanePress, particles/rings/floaters, result.
+`Music` — song, playing/paused, startTime, step/stepTime/stepDur;
 `songTime() = ctx.currentTime − startTime` (negative during the count-in).
 
 **APIs:** `buildChart(song)`, `judgeTiming(delta)`, `comboMultiplier(combo)`,
-`accuracyOf(counts, total)`, `gradeFor(acc)`, `scheduleSongStep(ac, dest,
-delay, song, step, t, stepDur)` (also used by the offline render test),
+`accuracyOf(counts, total)` (denominator includes `counts.empty`),
+`gradeFor(acc)`, `scheduleSongStep(ac, dest, delay, song, step, t, stepDur)`
+(also used by the offline render test),
 `Music.start/pause/resume/stop/pump/songTime`,
 `BestScores.submit/get/isUnlocked`.
 
 **Events:** keydown (D F J K / arrows → `hitLane`; P/Esc pause; M mute;
 ignored while an INPUT is focused, Enter let through on a BUTTON) → judgement
-→ score/HP → fail at HP 0; frame update → auto-miss past the good window,
-song end → results; clearing a track unlocks the next via `BestScores`.
+→ score/HP → fail at HP 0; an empty press mid-song → `ghostTap()`: combo
+reset, HP −`CFG.GHOST_HP` × track drain, `counts.empty++` (count-in and
+post-last-note presses exempt; pointer path penalizes identically); frame
+update → auto-miss past the good window, song end → results; clearing a track
+unlocks the next via `BestScores`.

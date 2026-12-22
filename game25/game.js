@@ -30,7 +30,7 @@ const G = {
   score: 0,
   combo: 0,
   maxCombo: 0,
-  counts: { perfect: 0, great: 0, good: 0, miss: 0 },
+  counts: { perfect: 0, great: 0, good: 0, miss: 0, empty: 0 },
   health: CFG.HEALTH_START,
   laneFlash: [0, 0, 0, 0],
   lanePress: [false, false, false, false],
@@ -127,7 +127,11 @@ function applyJudgement(note, result, delta) {
 }
 
 // Player pressed a lane: judge the closest unjudged note in that lane that
-// lies inside the good window. Empty presses are free (no penalty).
+// lies inside the good window. A press with no note in the window is a GHOST
+// TAP (rule 22): it breaks the combo, drains HP and counts against accuracy —
+// otherwise mashing all four keys clears every chart blind (rate alone puts a
+// press inside every note's window). Presses during the count-in (t < 0) or
+// once every note is judged stay free.
 function hitLane(lane) {
   if (G.state !== "playing" || !G.song) return;
   G.laneFlash[lane] = 1;
@@ -140,10 +144,23 @@ function hitLane(lane) {
     if (!best || Math.abs(d) < Math.abs(bestDelta)) { best = n; bestDelta = d; }
   }
   if (!best) {
-    Audio.sfx().empty();
+    if (t >= 0 && G.notes.some((n) => !n.judged)) ghostTap(lane);
+    else Audio.sfx().empty();
     return;
   }
   applyJudgement(best, judgeTiming(bestDelta), bestDelta);
+}
+
+// Anti-mash penalty for an empty press (rule 22). HP drain scales with the
+// track's drain like misses do, so easy tracks stay forgiving.
+function ghostTap(lane) {
+  G.counts.empty++;
+  G.combo = 0;
+  G.health = clamp(G.health - CFG.GHOST_HP * G.song.drain, 0, CFG.HEALTH_MAX);
+  Audio.sfx().empty();
+  const cx = CFG.LANE_X[lane] + CFG.LANE_W / 2;
+  spawnFloater("×", cx, CFG.HIT_Y - 46, "rgba(160, 170, 200, 0.95)", 22);
+  if (G.health <= 0 && G.state === "playing") failSong();
 }
 
 /* ------------------------------------------------------------ song flow -- */
@@ -160,7 +177,7 @@ function startSong(index) {
   G.score = 0;
   G.combo = 0;
   G.maxCombo = 0;
-  G.counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+  G.counts = { perfect: 0, great: 0, good: 0, miss: 0, empty: 0 };
   G.health = CFG.HEALTH_START;
   G.laneFlash = [0, 0, 0, 0];
   G.lanePress = [false, false, false, false];
@@ -258,6 +275,7 @@ function showResults() {
   $("res-great").textContent = G.counts.great;
   $("res-good").textContent = G.counts.good;
   $("res-miss").textContent = G.counts.miss;
+  $("res-empty").textContent = G.counts.empty;
 
   const flags = [];
   if (r.ap) flags.push("ALL PERFECT!");

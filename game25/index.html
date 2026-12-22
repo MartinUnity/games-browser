@@ -34,7 +34,7 @@
             <div class="row"><span class="key">P / Esc</span><span>Pause</span></div>
             <div class="row"><span class="key">M</span><span>Mute</span></div>
           </div>
-          <p class="hint">All music is synthesized live — hit what you hear.</p>
+          <p class="hint">All music is synthesized live — hit what you hear. Empty presses break combo &amp; drain HP — don't mash!</p>
           <a class="back-link" href="../index.html" title="Back to game menu">🏠 game menu</a>
         </section>
 
@@ -70,6 +70,7 @@
             <div class="row"><span>Great</span><span class="val" id="res-great">0</span></div>
             <div class="row"><span>Good</span><span class="val" id="res-good">0</span></div>
             <div class="row"><span>Miss</span><span class="val" id="res-miss">0</span></div>
+            <div class="row"><span>Empty</span><span class="val" id="res-empty">0</span></div>
           </div>
           <p id="res-new" class="new-record hidden">NEW BEST SCORE!</p>
           <div id="res-entry" class="hidden">
@@ -91,7 +92,7 @@
           <h2 class="big fail-title">TRACK FAILED</h2>
           <p class="final-score"><span id="fail-song">—</span></p>
           <p class="final-score">Score <span id="fail-score">0</span></p>
-          <p class="hint">Misses drain the HP bar, hits refill it. Keep it alive!</p>
+          <p class="hint">Misses and empty presses drain the HP bar, hits refill it. Keep it alive!</p>
           <div class="btn-row">
             <button id="btn-fail-retry" class="btn btn-primary">RETRY</button>
             <button id="btn-fail-quit" class="btn">QUIT TO MENU</button>

@@ -2,6 +2,43 @@
 
 One entry per significant change, newest first. Written for future maintainers: why the change exists, what the user asked for, what alternatives were rejected — not a diff summary.
 
+## 2026-12-22 — Fixed game25: anti-mash ghost-tap penalty (golden rule 22)
+
+**What:** User report: press+release D+F+J+K (all four lanes, as fast as
+possible, never looking at the screen) cleared every track. Holding keys was
+already blocked by the `e.repeat` guard; rapid press+release was the hole.
+Root cause: empty presses were free — no combo break, no HP cost, no accuracy
+cost — so mash rate alone put a press inside every note's ±140 ms window
+(same-lane notes are ≥ 0.2 s apart) and the extra presses cost nothing. The
+only hard gate for passing is the HP fail state, so the penalty had to be
+able to kill, not just dent the grade.
+
+**What changed:** `game25/game.js` — new `ghostTap()`: an empty press mid-song
+breaks combo, drains `CFG.GHOST_HP` (2) × track drain HP, increments
+`counts.empty`, and can trigger the fail state; count-in (t < 0) and
+post-last-note presses stay free; pointer presses penalize identically.
+`songs.js` — `CFG.GHOST_HP`, `accuracyOf` counts ghost taps in the
+denominator, `isFullCombo`/`isAllPerfect` require zero ghost taps.
+`index.html` + `game.js` — results screen shows the Empty count, menu/fail
+hints warn against mashing. New regression tool `game25/tools/mash-check.js`
+(28 checks); `chart-check.js` +3 checks (56 total).
+
+**Verification (runs in transcript):** pre-fix, mash-check fails 14/28 — mash
+bots @60 ms and @200 ms clear all 5 tracks (state=results, miss=0, hp=100)
+and ghost taps are free; chart-check fails its 2 new mutation checks; smoke
+baseline 49/49. Post-fix: chart-check 56/56, smoke 49/49, mash-check 28/28
+(mash bots die in 0.5–14 s on every track at both rates; the timed bot still
+clears all 5 at S/100%/zero ghost taps), nb-driver 41/41 in real Chrome.
+`node --check` on every edited JS file.
+
+**Alternatives rejected:** a per-lane retrigger cooldown (the user's first
+idea) — mashing *slower* than the cooldown still hits every note (the pre-fix
+@200 ms mash bot cleared all 5 tracks with zero misses), and a cooldown large
+enough to matter can swallow legitimate close double-hits (two same-lane
+notes 200 ms apart can be pressed ~ε apart at the window midpoint). The
+ghost-tap penalty instead makes blind mashing at ANY rate accumulate empty
+presses faster than hits refill HP.
+
 ## 2026-12-22 — Built game25: Neon Beat (rhythm game) + two process rules
 
 **What:** Created game25 — Neon Beat, a four-lane rhythm game whose five

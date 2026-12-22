@@ -38,14 +38,21 @@ Each note is judged by how close your keypress is to its exact time:
 | GREAT | 90 ms | 200 | 70% | +1.5 |
 | GOOD | 140 ms | 100 | 40% | +0.5 |
 | MISS | past 140 ms | 0 | 0% | −5 × track drain |
+| EMPTY (ghost tap) | press, no note in window | 0 | adds to denominator | −2 × track drain, combo reset |
 
 - Points are multiplied by the combo multiplier: `1 + min(combo, 100)/100`
   (1× → 2× at 100 combo).
-- Empty presses (no note in the window) are free — no penalty.
+- **Anti-mash (golden rule 22):** an empty press mid-song is a *ghost tap* —
+  it breaks the combo, drains 2 × track drain HP, and counts in the accuracy
+  denominator. Blindly mashing all four keys therefore fails every track
+  (verified by `tools/mash-check.js`). Presses during the count-in or after
+  the last note was judged are still free.
 - The HP bar starts at 60/100. If it hits 0, the track fails. Hits refill it,
-  so survival is about consistency, not perfection.
+  misses and ghost taps drain it, so survival is about consistency, not
+  perfection.
 - Grades by final accuracy: **S** ≥ 95, **A** ≥ 90, **B** ≥ 80, **C** ≥ 70,
-  else **D**. Flags: FULL COMBO (no misses), ALL PERFECT.
+  else **D**. Flags: FULL COMBO (no misses, no ghost taps), ALL PERFECT.
+  The results screen breaks down Perfect/Great/Good/Miss/Empty.
 
 ### Tracks
 
@@ -86,11 +93,17 @@ the next). Best score/grade per track is kept in `localStorage`
 ## Testing
 
 ```sh
-node tools/chart-check.js   # 53 checks: chart determinism, playability
-                            # constraints, scoring/judgement math, parsers
+node tools/chart-check.js   # 56 checks: chart determinism, playability
+                            # constraints, scoring/judgement math, parsers,
+                            # ghost-tap accuracy/flag math
 node tools/smoke.js         # 49 checks: boots the real scripts headlessly and
                             # plays full runs — perfect bot (S rank, 100% acc),
                             # fail bot, pause freeze, input guards, unlocks
+node tools/mash-check.js    # 28 checks: anti-mash regression — ghost-tap
+                            # penalties, blind mash bots (60/200 ms) FAIL all
+                            # 5 tracks, timed bot still clears all 5.
+                            # Pre-fix this tool fails 14 checks (mashers clear
+                            # every track); post-fix all pass
 node ../.devtools/nb-driver.js   # 41 checks in real Chrome: live key-event bot,
                             # pause clock-freeze probe, OfflineAudioContext
                             # render (24/24 kicks on the beat grid), results,
