@@ -62,3 +62,22 @@ game26 (see `BACKLOG.md`).
 - Planned game24: Neon Nonogram (picross/logic grid puzzle)
 
 **Alternatives rejected:** Keeping the old flat AGENTS.md — it mixed conventions with state and had no structure for handovers between sessions.
+
+## 2026-12-22 — Fixed game24: Neon Nonogram (layout, audio, HUD overlap)
+
+**What:** User-reported breakage fixed: the puzzle grid rendered tiny and in
+the corner (clue space was a `size * 36` guess — 10x10 got a 200 px grid,
+15x15 got 1 px cells), music never played (`const Audio` shadowed
+`window.Audio`, so `new Audio()` threw on the first click), and the HINTS
+HUD box overlapped the topbar buttons.
+
+**What changed:** `game24/game.js` `calculateLayout` rewritten (clue space
+from actual clue counts, block centered, HUD strip reserved, iterated to
+convergence); `levels.js` `CELL_MAX` 36 -> 64; `audio.js` uses
+`new window.Audio()`; `render.js` `drawClues` uses layout clue metrics;
+`style.css` `#hud` right 134 -> 184 px. New regression harness
+`.devtools/nn-verify.js` (23 checks).
+
+**Verification:** nn-verify.js pre-fix 8/23 -> post-fix 23/23 in real Chrome
+(layout bounds + centering for all 12 puzzles, click mapping at dpr 1 and 2,
+completion flow, zero pageerrors). Golden rules 20–21 added to AGENTS.md.
