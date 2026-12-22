@@ -170,6 +170,47 @@ check("menu screen visible after quit", !h.getEl("screen-menu").classList.contai
 h.runIntervals();
 check("interval pump runs without errors", h.errors.length === 0, h.errors.slice(0, 3).join(" | "));
 
+// ---------- bonus tracks (drop-in game25/songs/ files) ----------
+h.click("btn-play");
+h.frame(2);
+check("state select after PLAY (bonus flow)", R("G.state") === "select");
+const bonusBtns = h.getEl("bonus-list").children;
+check("bonus list has 1 track", bonusBtns.length === 1, `${bonusBtns.length} buttons`);
+check("campaign list still has 5 tracks", h.getEl("song-list").children.length === 5,
+  `${h.getEl("song-list").children.length} buttons`);
+if (bonusBtns.length === 1) {
+  check("bonus track unlocked without clearing anything", !bonusBtns[0].className.includes("locked"));
+  bonusBtns[0].click();
+  h.frame(2);
+  check("state playing after bonus track click", R("G.state") === "playing");
+  check("bonus song flagged in data", R("G.song.bonus") === true, R("G.song.id"));
+  // perfect-bot the bonus song, same pattern as the campaign perfect bot
+  const bst = R("Music.startTime");
+  const bnotes = R("G.notes").map((n) => ({ time: n.time, lane: n.lane }));
+  let bi = 0;
+  while (bi < bnotes.length) {
+    const t = bnotes[bi].time;
+    h.setAudioTime(bst + t);
+    let bj = bi;
+    while (bj < bnotes.length && bnotes[bj].time === t) { R("hitLane")(bnotes[bj].lane); bj++; }
+    bi = bj;
+    h.frame(1);
+  }
+  h.setAudioTime(bst + R("songDuration")(R("G.song")) + 2);
+  h.frame(3);
+  check("bonus results reached", R("G.state") === "results");
+  check("NEXT TRACK hidden on bonus results", h.getEl("btn-next").classList.contains("hidden"));
+  const savedMap = JSON.parse(h.store.get("neon-beat-bests-v1") || "{}");
+  check("bonus best saved under its own id", !!savedMap["ave-maria-pt2"]);
+  R("quitToMenu")();
+  h.frame(1);
+  check("menu counter counts campaign tracks only",
+    h.getEl("menu-cleared").textContent === "TRACKS CLEARED 1/5",
+    h.getEl("menu-cleared").textContent);
+} else {
+  check("bonus track playable end-to-end", false, "no bonus button found");
+}
+
 // ---------- summary ----------
 check("no harness errors in entire run", h.errors.length === 0, h.errors.slice(0, 5).join(" | "));
 console.log(failures ? `\n${failures} FAILURES` : "\nALL CHECKS PASSED");

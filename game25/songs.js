@@ -119,6 +119,7 @@ function defineSong(def) {
     leadOct: def.leadOct == null ? 12 : def.leadOct,
     difficulty: def.difficulty,
     drain: def.drain == null ? 1 : def.drain,
+    bonus: !!def.bonus,   // bonus tracks: always unlocked, shown in the BONUS column
     seed: def.seed,
     color: def.color || "#00f0ff",
     progression: def.progression,

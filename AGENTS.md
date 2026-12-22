@@ -55,10 +55,10 @@ games-browser is a collection of small browser games. Each game lives in its own
 | `game23/tools/combat-sim.js` | Monte-Carlo balance probe for game23 — seeded, reproducible |
 | `game23/tools/play.js` | Pathfinding playthrough bot for game23 — `--reach` proves connectivity |
 | `.devtools/dq-driver.js` | Playwright driver for browser testing — drives real Chrome over `file://` and `http://` |
-| `game25/tools/chart-check.js` | Chart + scoring-logic validator for game25 — 56 headless checks (determinism, playability, judgement math, ghost-tap math) |
-| `game25/tools/smoke.js` | Headless full-run bot test for game25 — perfect/fail bots, pause freeze, input guards (49 checks) |
-| `game25/tools/mash-check.js` | Anti-mash regression test for game25 — ghost-tap penalties, blind mash bots must fail all 5 tracks, timed bot must clear them (28 checks) |
-| `.devtools/nb-driver.js` | Playwright driver for game25 — real Chrome, live key-event bot, OfflineAudioContext music render (41 checks) |
+| `game25/tools/chart-check.js` | Chart + scoring-logic validator for game25 — 65 headless checks (determinism, playability, judgement math, ghost-tap math; loads songs.js + songs/*.js drop-ins, unique ids) |
+| `game25/tools/smoke.js` | Headless full-run bot test for game25 — perfect/fail bots, pause freeze, input guards, bonus-track flow (59 checks) |
+| `game25/tools/mash-check.js` | Anti-mash regression test for game25 — ghost-tap penalties, blind mash bots must fail all tracks, timed bot must clear them (31 checks) |
+| `.devtools/nb-driver.js` | Playwright driver for game25 — real Chrome, live key-event bot, OfflineAudioContext music render, bonus column (45 checks) |
 
 ## The knowledge model
 

@@ -1,6 +1,7 @@
-// Pure validation of game25/songs.js — loads ONLY the data/logic file in a
-// minimal vm sandbox (no DOM), then checks chart generation, playability
-// constraints and every scoring helper. Run: node tools/chart-check.js
+// Pure validation of game25 song data — loads songs.js plus every drop-in
+// file in game25/songs/ into a minimal vm sandbox (no DOM), then checks chart
+// generation, playability constraints and every scoring helper.
+// Run: node tools/chart-check.js
 "use strict";
 const fs = require("fs");
 const vm = require("vm");
@@ -13,6 +14,15 @@ const sb = {
 };
 vm.createContext(sb);
 vm.runInContext(fs.readFileSync(path.join(DIR, "songs.js"), "utf8"), sb, { filename: "songs.js" });
+
+// Drop-in song files (game25/songs/*.js) each push onto SONGS — load them in
+// sorted filename order so results never depend on directory listing order.
+const songsDir = path.join(DIR, "songs");
+if (fs.existsSync(songsDir)) {
+  for (const f of fs.readdirSync(songsDir).filter((f) => f.endsWith(".js")).sort()) {
+    vm.runInContext(fs.readFileSync(path.join(songsDir, f), "utf8"), sb, { filename: "songs/" + f });
+  }
+}
 const R = (expr) => vm.runInContext(expr, sb);
 
 const SONGS = R("SONGS");
@@ -189,6 +199,11 @@ check("pattern parsers reject bad input (4 cases)", threw === 4, `${threw}/4 thr
 // song lookup
 check("songById finds all songs, null for unknown",
   SONGS.every((s) => songById(s.id) === s) && songById("nope") === null);
+
+// drop-in safety: duplicate ids would collide in localStorage bests
+check("song ids are unique",
+  new Set(SONGS.map((s) => s.id)).size === SONGS.length,
+  SONGS.map((s) => s.id).join(", "));
 
 console.log(failures ? `\n${failures} FAILURES` : "\nALL CHECKS PASSED");
 process.exit(failures ? 1 : 0);

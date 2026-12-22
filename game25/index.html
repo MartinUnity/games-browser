@@ -38,10 +38,19 @@
           <a class="back-link" href="../index.html" title="Back to game menu">🏠 game menu</a>
         </section>
 
-        <!-- Track select -->
+        <!-- Track select: campaign progression left, bonus tracks right -->
         <section id="screen-select" class="screen hidden">
           <h2 class="big" style="color: var(--cyan);">SELECT TRACK</h2>
-          <div id="song-list" class="song-list"></div>
+          <div class="select-columns">
+            <div class="select-col">
+              <h3 class="col-title">CAMPAIGN</h3>
+              <div id="song-list" class="song-list"></div>
+            </div>
+            <div class="select-col" id="bonus-col">
+              <h3 class="col-title">BONUS</h3>
+              <div id="bonus-list" class="song-list"></div>
+            </div>
+          </div>
           <div class="btn-row">
             <button id="btn-select-back" class="btn">BACK</button>
           </div>
@@ -103,6 +112,9 @@
     <p id="footer">Neon Beat &middot; built with vanilla JS &amp; Web Audio &middot; music synthesized live</p>
   </div>
   <script src="songs.js"></script>
+  <!-- Drop-in track files (game25/songs/*.js): data loads after songs.js,
+       before audio.js — see README "Adding tracks". -->
+  <script src="songs/ave-maria-pt2.js"></script>
   <script src="audio.js"></script>
   <script src="render.js"></script>
   <script src="game.js"></script>

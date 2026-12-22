@@ -411,14 +411,24 @@ const BestScores = {
     return { best: map[songId] || null, isNew };
   },
 
+  // Campaign clears only — bonus tracks must not inflate the menu counter.
   clearedCount() {
-    return Object.keys(this.load()).length;
+    const map = this.load();
+    return SONGS.filter((s) => !s.bonus && map[s.id]).length;
   },
 
-  // Sequential unlock: a track opens once the previous one is cleared.
+  // Sequential unlock for campaign tracks: a track opens once the previous
+  // CAMPAIGN track is cleared (scanning backwards, so interleaved bonus
+  // tracks never break the chain). Bonus tracks are always open.
   isUnlocked(index) {
+    const song = SONGS[index];
+    if (!song) return false;
+    if (song.bonus) return true;
     if (index <= 0) return true;
-    if (index >= SONGS.length) return false;
-    return !!this.get(SONGS[index - 1].id);
+    for (let i = index - 1; i >= 0; i--) {
+      if (SONGS[i].bonus) continue;
+      return !!this.get(SONGS[i].id);
+    }
+    return true;
   },
 };

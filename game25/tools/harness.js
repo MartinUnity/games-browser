@@ -67,7 +67,6 @@ module.exports = function createHarness(dir, opts = {}) {
       style: { setProperty(k, v) { this[k] = v; } },
       value: "",
       textContent: "",
-      innerHTML: "",
       width: 0,
       height: 0,
       clientWidth: 960,
@@ -102,6 +101,12 @@ module.exports = function createHarness(dir, opts = {}) {
       setAttribute() {},
       getAttribute: () => null,
     };
+    // innerHTML="" clears children like a real browser — buildSongList()
+    // relies on this when the select screen is rebuilt.
+    Object.defineProperty(el, "innerHTML", {
+      get() { return el._innerHTML || ""; },
+      set(v) { el._innerHTML = v; if (v === "") el.children.length = 0; },
+    });
     return el;
   }
 
