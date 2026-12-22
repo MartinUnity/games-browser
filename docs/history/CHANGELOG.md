@@ -2,6 +2,39 @@
 
 One entry per significant change, newest first. Written for future maintainers: why the change exists, what the user asked for, what alternatives were rejected — not a diff summary.
 
+## 2026-12-22 — Built game25: Neon Beat (rhythm game) + two process rules
+
+**What:** Created game25 — Neon Beat, a four-lane rhythm game whose five
+tracks are synthesized live with Web Audio; charts are generated from the same
+note data the sequencer plays, so audio, notes and judgement share one clock.
+
+**Why:** The backlog's suggestion for game25 was "a rhythm game or a card
+game — neither genre is covered". Rhythm was picked because the repo's
+canvas + Web Audio strength suits it and it needs zero audio assets. The user
+also asked that every session end with a suggested next game, and that this
+become part of the instructions.
+
+**What changed:**
+- `game25/` (songs.js, audio.js, render.js, game.js, index.html, style.css,
+  README.md) + `game25/tools/` (harness.js, chart-check.js, smoke.js) +
+  `.devtools/nb-driver.js`
+- Root `index.html` card + `README.md` row; `AGENTS.md`: golden rule 19
+  (persistent controls above the overlay layer), game25 tool rows, session
+  protocol now requires a next-game suggestion in every handover
+- Two bugs found by the browser driver and fixed with mutation evidence:
+  topbar under the overlay (mute unreachable by mouse on any screen) and the
+  canvas score colliding with the DOM topbar
+
+**Verification:** chart-check 53/53, smoke 49/49, nb-driver 41/41 (real
+Chrome; includes an OfflineAudioContext render proving 24/24 notated kicks
+land within 20 ms of the beat grid, and a probe proving `ctx.suspend()`
+freezes `currentTime`). Evidence rows in `docs/notes.md`.
+
+**Alternatives rejected:** using the shared `assets/audio` MP3s — syncing a
+chart to a pre-existing track whose beat grid is unknown is unreliable;
+procedural music guarantees sample-accurate sync. Card game deferred to
+game26 (see `BACKLOG.md`).
+
 ## 2024-12-22 — Built game24: Neon Nonogram
 
 **What:** Created game24 — Neon Nonogram, a picross/logic grid puzzle game with 12 hand-crafted puzzles.

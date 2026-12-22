@@ -1,7 +1,7 @@
 # games-browser
 
 A collection of small browser games. Each game lives in its own folder (historical `gameN/` numbering; the newest
-is `game22/`), is
+is `game25/`), is
 written in vanilla JS with canvas + Web Audio, and needs no build step or
 server — just open the game's `index.html` (or the root `index.html` for the
 landing page).
@@ -32,6 +32,7 @@ landing page).
 | **Neon Rink** | [`game22/`](game22/) | Neon air hockey — 9-rival ladder, ice currents, golden-goal overtime, 2-player versus |
 | **Dragon's Bane** | [`game23/`](game23/) | Open-world RPG — seeded tile world, turn-based combat, leveling, inns and a gear shop, caves, tiered monsters, a scaling Dragon Lord |
 | **Neon Nonogram** | [`game24/`](game24/) | Neon picross logic puzzle — fill cells based on clues to reveal hidden pictures, 12 puzzles from 5x5 to 15x15 |
+| **Neon Beat** | [`game25/`](game25/) | Four-lane neon rhythm game — 5 procedural synthwave tracks synthesized live with Web Audio, hit exactly what you hear, combos, grades, HP bar |
 
 Each game folder contains its own `README.md` with controls, gameplay and
 credits. Games that share music tracks reference them from the top-level

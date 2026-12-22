@@ -39,6 +39,7 @@ games-browser is a collection of small browser games. Each game lives in its own
 17. **A status/toast element keeps its last text until something replaces it**, so a browser test that asserts "no message this time" must blank the element (and its `visible` class) before the action, then read it back — plus a state counter (e.g. `Object.keys(G.cavesSeen).length`) so the DOM read is not the only proof. (Learned building game23.)
 
 18. **Model attribution:** the agent building each game must write what model was used into the game's `README.md` (Credits section) and, if applicable, the root `index.html` card byline. Format: `🤖 Model Name` or `🤖 ?` if unknown.
+19. **Persistent controls sit above the overlay layer.** A full-stage `#overlay` (z-index 10) covers a topbar at z-index 6 — mouse users then cannot reach mute/pause/home while any screen is up. Give the topbar a higher z-index than `#overlay`, and keep canvas-drawn HUD read-outs out of corners occupied by fixed-size DOM controls (DOM chrome does not scale with the canvas, so no fixed canvas offset clears it at every stage size). (Learned building game25 — `.devtools/nb-driver.js` caught the overlay swallowing mute clicks; reverting the fix makes the driver fail.)
 
 **The earning rule.** This list is not authored upfront, it is EARNED. When the live system teaches you something the hard way (a bug, a silent misbehavior, a doc that lied), add a numbered invariant that would have prevented it. Never delete or weaken a rule because it looks obvious in hindsight. Never add a rule without citing the incident that created it. A rule without an incident is speculative cargo culting — leave the list short instead.
 
@@ -51,6 +52,9 @@ games-browser is a collection of small browser games. Each game lives in its own
 | `game23/tools/combat-sim.js` | Monte-Carlo balance probe for game23 — seeded, reproducible |
 | `game23/tools/play.js` | Pathfinding playthrough bot for game23 — `--reach` proves connectivity |
 | `.devtools/dq-driver.js` | Playwright driver for browser testing — drives real Chrome over `file://` and `http://` |
+| `game25/tools/chart-check.js` | Chart + scoring-logic validator for game25 — 53 headless checks (determinism, playability, judgement math) |
+| `game25/tools/smoke.js` | Headless full-run bot test for game25 — perfect/fail bots, pause freeze, input guards (49 checks) |
+| `.devtools/nb-driver.js` | Playwright driver for game25 — real Chrome, live key-event bot, OfflineAudioContext music render (41 checks) |
 
 ## The knowledge model
 
@@ -92,6 +96,6 @@ Default mode is **freeform**: plain commits, no tags, no changelog bookkeeping e
 ## Session protocol
 
 - **Before starting a task:** read its `BACKLOG.md` row; before trusting a recalled fact about an external system, check `docs/notes.md`.
-- **Ending a session:** append a handover to `BACKLOG.md`; new external-system findings go to `docs/notes.md` (dated, with the evidence cited); add entries to `docs/history/CHANGELOG.md` for significant changes.
+- **Ending a session:** append a handover to `BACKLOG.md` that includes a **suggested next game** (genre + one-line concept) in the Future Games section, so the next session has a starting point; new external-system findings go to `docs/notes.md` (dated, with the evidence cited); add entries to `docs/history/CHANGELOG.md` for significant changes.
 - **Discipline:** never grow THIS file with state, findings or history — put them in the doc they belong to. A constitution that accumulates state stops being read and starts being skimmed.
 - **Model attribution:** when building a new game, remember to write the model name in the game's `README.md` Credits section and the root `index.html` card byline.
