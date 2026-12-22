@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Neon Beat</title>
+  <meta name="description" content="Neon Beat — a four-lane neon rhythm game with fully procedural synthwave music. Hit the notes you hear." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%230a0a14'/%3E%3Crect x='14' y='55' width='14' height='30' rx='3' fill='%2300f0ff'/%3E%3Crect x='34' y='35' width='14' height='50' rx='3' fill='%23ff2d95'/%3E%3Crect x='54' y='15' width='14' height='70' rx='3' fill='%239d4dff'/%3E%3Crect x='74' y='45' width='14' height='40' rx='3' fill='%23ffe14d'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- Top-right controls -->
+      <div id="topbar">
+        <a id="btn-home" class="icon-btn" href="../index.html" title="Back to game menu" aria-label="Back to game menu">🏠</a>
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause">⏸</button>
+        <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-label="Mute">🔊</button>
+      </div>
+
+      <!-- Center messages / overlays -->
+      <div id="overlay">
+        <!-- Menu -->
+        <section id="screen-menu" class="screen">
+          <h1 class="logo">NEON<span>BEAT</span></h1>
+          <p class="tagline">Four lanes. Five tracks. Feel the synth.</p>
+          <button id="btn-play" class="btn btn-primary">PLAY</button>
+          <p id="menu-cleared" class="hint">TRACKS CLEARED 0/5</p>
+          <div class="controls-hint">
+            <div class="row"><span class="key">D F J K</span><span>Hit the four lanes (arrow keys work too)</span></div>
+            <div class="row"><span class="key">Click / Tap</span><span>Hit a lane with the mouse</span></div>
+            <div class="row"><span class="key">P / Esc</span><span>Pause</span></div>
+            <div class="row"><span class="key">M</span><span>Mute</span></div>
+          </div>
+          <p class="hint">All music is synthesized live — hit what you hear.</p>
+          <a class="back-link" href="../index.html" title="Back to game menu">🏠 game menu</a>
+        </section>
+
+        <!-- Track select -->
+        <section id="screen-select" class="screen hidden">
+          <h2 class="big" style="color: var(--cyan);">SELECT TRACK</h2>
+          <div id="song-list" class="song-list"></div>
+          <div class="btn-row">
+            <button id="btn-select-back" class="btn">BACK</button>
+          </div>
+        </section>
+
+        <!-- Pause -->
+        <section id="screen-pause" class="screen hidden">
+          <h2 class="big">PAUSED</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-restart" class="btn">RESTART</button>
+            <button id="btn-quit" class="btn">QUIT TO MENU</button>
+          </div>
+        </section>
+
+        <!-- Results -->
+        <section id="screen-results" class="screen hidden">
+          <h2 class="big level-complete-title" id="res-title">TRACK CLEAR!</h2>
+          <div id="res-grade" class="big grade grade-S">S</div>
+          <p id="res-flags" class="new-record hidden">FULL COMBO!</p>
+          <p class="final-score">Score <span id="res-score">0</span></p>
+          <div class="score-breakdown">
+            <div class="row"><span>Accuracy</span><span class="val" id="res-acc">0%</span></div>
+            <div class="row"><span>Max combo</span><span class="val" id="res-combo">0</span></div>
+            <div class="row"><span>Perfect</span><span class="val" id="res-perfect">0</span></div>
+            <div class="row"><span>Great</span><span class="val" id="res-great">0</span></div>
+            <div class="row"><span>Good</span><span class="val" id="res-good">0</span></div>
+            <div class="row"><span>Miss</span><span class="val" id="res-miss">0</span></div>
+          </div>
+          <p id="res-new" class="new-record hidden">NEW BEST SCORE!</p>
+          <div id="res-entry" class="hidden">
+            <p class="entry-label">Enter your initials</p>
+            <form id="res-form">
+              <input id="res-input" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button type="submit" class="btn btn-primary">SAVE</button>
+            </form>
+          </div>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn">RETRY</button>
+            <button id="btn-next" class="btn btn-green">NEXT TRACK</button>
+            <button id="btn-res-menu" class="btn">MENU</button>
+          </div>
+        </section>
+
+        <!-- Fail -->
+        <section id="screen-fail" class="screen hidden">
+          <h2 class="big fail-title">TRACK FAILED</h2>
+          <p class="final-score"><span id="fail-song">—</span></p>
+          <p class="final-score">Score <span id="fail-score">0</span></p>
+          <p class="hint">Misses drain the HP bar, hits refill it. Keep it alive!</p>
+          <div class="btn-row">
+            <button id="btn-fail-retry" class="btn btn-primary">RETRY</button>
+            <button id="btn-fail-quit" class="btn">QUIT TO MENU</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p id="footer">Neon Beat &middot; built with vanilla JS &amp; Web Audio &middot; music synthesized live</p>
+  </div>
+  <script src="songs.js"></script>
+  <script src="audio.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
