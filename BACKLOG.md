@@ -139,3 +139,37 @@ and the root `index.html` card byline. (Exact underlying model version not
 visible to the agent; "Mistral Vibe" used per golden rule 18.)
 
 **Next step:** game26 — see Future Games (suggested: a card game, Neon Ace).
+
+### 2026-12-22 — Fixed game24: Neon Nonogram (layout, audio, HUD overlap)
+
+**User report:** game24 "fills the same squares with cyan no matter what" and
+the 10x10 grid renders as a tiny square. Root causes found & fixed:
+
+1. `calculateLayout()` reserved clue space as `size * 36` px — for 10x10 that
+   was 360 px of a 600 px canvas, squeezing the grid to 200x200 px in the
+   bottom-right corner; for 15x15 it produced 1 px cells (15 px grid total).
+   Rewritten: clue space derived from the actual clue counts, whole
+   clues+grid block centered, HUD strip reserved, iterated to a stable cell
+   size. Grids now 320–450 px. `CELL_MAX` raised 36 -> 64 so small puzzles
+   use the space. `drawClues` now uses the layout's clue font/slot metrics.
+2. `audio.js` declared `const Audio = {...}`, shadowing the native
+   `window.Audio` constructor — `startMusic()` threw "Audio is not a
+   constructor" on the first click, so music never played and the one-shot
+   listener leaked. Fixed with `new window.Audio(...)` (golden rule 20).
+3. `#hud` right offset (134 px) let the HINTS box sit under the topbar
+   buttons; increased to 184 px.
+
+**Verified (runs in transcript):** new `.devtools/nn-verify.js` — 23 checks in
+real Chrome. Pre-fix 8/23 (all 12 layouts + audio + HUD-overlap FAIL);
+post-fix 23/23 (layout bounds/centering for all 12 puzzles, click
+fill/unfill/mark/outside-click mapping at dpr 1 and 2, completion flow, zero
+pageerrors). Screenshots in /tmp/nn-shots. Note: click mapping itself was
+always correct — the "same squares" symptom came from the tiny corner grid
+(clicks on the empty stage did nothing).
+
+**Known, deferred:** topbar sits under `#overlay` (z-index) while a screen is
+up — same repo-wide issue noted in the game25 handover; left for a cleanup
+pass. Golden rules 20–21 added to AGENTS.md.
+
+**Next step:** user re-tests game24 in a desktop browser. Future games per
+Future Games section (game26 suggestion: Neon Ace card game).

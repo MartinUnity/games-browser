@@ -62,26 +62,52 @@ function loadPuzzle(index) {
 }
 
 function calculateLayout(size) {
-  // Leave room for clues on top and left
-  const clueSpace = size * 3 * 12; // approx space for clues
-  const availableW = CFG.W - clueSpace - 40;
-  const availableH = CFG.H - clueSpace - 40;
+  // Reserve clue space based on the ACTUAL clues (widest row-clue column,
+  // tallest column-clue stack) — not a per-size guess.
+  let maxRowClues = 1, maxColClues = 1;
+  for (const clue of G.clues.rows) maxRowClues = Math.max(maxRowClues, clue.length);
+  for (const clue of G.clues.cols) maxColClues = Math.max(maxColClues, clue.length);
 
-  const cellSize = Math.min(
-    Math.floor(availableW / size),
-    Math.floor(availableH / size),
-    CFG.CELL_MAX
-  );
+  const HUD_H = 64;   // top strip occupied by the DOM HUD
+  const MARGIN = 24;
+
+  // Clue metrics scale with cell size, so iterate until the cell size
+  // and the reserved clue space agree (converges in a few steps).
+  let cellSize = CFG.CELL_MAX;
+  let clueFontSize = 12, clueSlot = 15, clueW = 0, clueH = 0;
+  for (let i = 0; i < 8; i++) {
+    clueFontSize = clamp(cellSize * 0.42, 10, 22);
+    clueSlot = clueFontSize * 1.25;
+    clueW = maxRowClues * clueSlot + 12;  // left clue column width
+    clueH = maxColClues * clueSlot + 12;  // top clue stack height
+    const availW = CFG.W - clueW - MARGIN * 2;
+    const availH = CFG.H - clueH - HUD_H - MARGIN * 2;
+    const next = Math.max(CFG.CELL_MIN, Math.min(
+      Math.floor(availW / size),
+      Math.floor(availH / size),
+      CFG.CELL_MAX
+    ));
+    if (next === cellSize) break;  // converged: metrics match cellSize
+    cellSize = next;
+  }
 
   const gridW = cellSize * size;
   const gridH = cellSize * size;
+  const blockW = clueW + gridW;
+  const blockH = clueH + gridH;
 
   G.layout = {
     cellSize,
     cols: size,
     rows: size,
-    gridX: clueSpace + 20 + (availableW - gridW) / 2,
-    gridY: clueSpace + 20 + (availableH - gridH) / 2,
+    clueFontSize,
+    clueSlot,
+    clueW,
+    clueH,
+    // Center the whole block (clues + grid) in the canvas; the grid itself
+    // sits right of the row clues and below the column clues.
+    gridX: MARGIN + clueW + Math.max(0, (CFG.W - MARGIN * 2 - blockW) / 2),
+    gridY: HUD_H + MARGIN + clueH + Math.max(0, (CFG.H - HUD_H - MARGIN * 2 - blockH) / 2),
   };
 }
 
