@@ -32,6 +32,7 @@ generated from the same note data — one clock for audio, notes and judgement.
 | `audio.js` | Instruments (explicit-ctx), `scheduleSongStep()`, `Music` sequencer, `Audio` SFX, `BestScores` |
 | `render.js` | Canvas drawing; reads `G`/`Music` at render time only |
 | `game.js` | `G` state, input, judgement, song flow, UI wiring; boots on load |
+| `songs/*.js` | Drop-in track files — one `defineSong` block each, pushed onto `SONGS`; loaded after `songs.js`, before `audio.js` (one `<script>` line per file in index.html) |
 
 **State shape:** `G` — state (menu\|select\|playing\|paused\|results\|fail),
 song, notes[] ({time, lane, midi, judged, result, hitDelta}), missCursor,
@@ -45,7 +46,9 @@ taps, rule 22), health, laneFlash/lanePress, particles/rings/floaters, result.
 `gradeFor(acc)`, `scheduleSongStep(ac, dest, delay, song, step, t, stepDur)`
 (also used by the offline render test),
 `Music.start/pause/resume/stop/pump/songTime`,
-`BestScores.submit/get/isUnlocked`.
+`BestScores.submit/get/isUnlocked` (bonus tracks always unlocked; campaign
+tracks unlock when the previous *campaign* track is cleared),
+`BestScores.clearedCount()` (campaign clears only).
 
 **Events:** keydown (D F J K / arrows → `hitLane`; P/Esc pause; M mute;
 ignored while an INPUT is focused, Enter let through on a BUTTON) → judgement
@@ -53,4 +56,6 @@ ignored while an INPUT is focused, Enter let through on a BUTTON) → judgement
 reset, HP −`CFG.GHOST_HP` × track drain, `counts.empty++` (count-in and
 post-last-note presses exempt; pointer path penalizes identically); frame
 update → auto-miss past the good window, song end → results; clearing a track
-unlocks the next via `BestScores`.
+unlocks the next via `BestScores`. The select screen renders two columns from
+`SONGS`: campaign (left, sequential unlocks) and bonus (right, `bonus` flag,
+always open); the menu counter and NEXT TRACK walk the campaign only.

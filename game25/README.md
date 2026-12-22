@@ -1,7 +1,7 @@
 # Neon Beat
 
 A four-lane neon rhythm game. Notes fall down four lanes (D F J K); hit them
-as they cross the hit line. All five tracks are **synthesized live with Web
+as they cross the hit line. Every track is **synthesized live with Web
 Audio** — no audio files — and each chart is generated from the same note data
 the sequencer plays, so *what you hear is exactly what you hit*, sample-accurate.
 
@@ -56,9 +56,11 @@ Each note is judged by how close your keypress is to its exact time:
 
 ### Tracks
 
-Five procedural synthwave tracks, unlocked sequentially (clear a track to open
-the next). Best score/grade per track is kept in `localStorage`
-(`neon-beat-bests-v1`) with three-letter initials.
+Five procedural synthwave **campaign** tracks, unlocked sequentially (clear a
+track to open the next), plus always-open **bonus tracks** in their own column
+on the select screen (see *Adding tracks* below). Best score/grade per track
+is kept in `localStorage` (`neon-beat-bests-v1`) with three-letter initials;
+the menu counter and the NEXT TRACK button only walk the campaign.
 
 | # | Track | BPM | Bars | Notes | Length | Difficulty |
 |---|---|---|---|---|---|---|
@@ -69,6 +71,16 @@ the next). Best score/grade per track is kept in `localStorage`
 | 5 | Overdrive | 160 | 32 | 464 | 48.0 s | ★★★★★ |
 
 (Note counts and lengths verified by `tools/chart-check.js`.)
+
+### Bonus tracks
+
+Flagged `bonus: true`, always unlocked, shown in the **BONUS** column on the
+right of the select screen — play them in any order. They live as drop-in
+files in `songs/` and don't count toward the campaign counter or NEXT TRACK.
+
+| Track | BPM | Bars | Notes | Length | Difficulty |
+|---|---|---|---|---|---|
+| Ave Maria (Grid) — community drop-in | 104 | 16 | 112 | 36.9 s | ★★☆☆☆ |
 
 ## How the music works
 
@@ -90,24 +102,54 @@ the next). Best score/grade per track is kept in `localStorage`
   never the same lane twice in a row, ≥ 0.2 s between same-lane notes, max two
   notes at once.
 
+## Adding tracks (drop-in)
+
+New tracks are self-contained files in `songs/` — one `defineSong` block each,
+pushed onto `SONGS`:
+
+1. Copy `songs/ave-maria-pt2.js` to `songs/my-track.js` and edit the block
+   (`id` must be unique — best scores are stored per id).
+2. Add one line to `index.html`, after `songs.js` and before `audio.js`:
+   `<script src="songs/my-track.js"></script>`. Data files must load before
+   `audio.js`/`game.js` (golden rule 2). The game runs from `file://` with no
+   fetch, so folders can't be auto-discovered — one script line per track is
+   the price of no build step.
+3. `bonus: true` = always unlocked, BONUS column. Omit it to join the campaign
+   progression — then load the file LAST so existing indices and saves stay
+   stable.
+4. Run `node tools/chart-check.js` — it loads and validates every file in
+   `songs/` automatically (deterministic chart, playable lane spacing, note
+   count, unique ids).
+
+Pattern notation: `lead` = 32 tokens (two bars of 16th notes) — `-` rest, a
+number = scale degree (becomes a hittable note), `4+7` = two notes at once.
+`bass`/`kick`/`snare`/`hat` = 16 tokens per bar — `-` rest, `x` hit, `X`
+accent (the backing band, not hittable). `root` + `progression` set the key
+and chord loop as scale steps; `seed` fixes the lane layout. No music theory
+required — tweak by ear; the validator checks the mechanics, your ears check
+the tune.
+
 ## Testing
 
 ```sh
-node tools/chart-check.js   # 56 checks: chart determinism, playability
+node tools/chart-check.js   # 65 checks: chart determinism, playability
                             # constraints, scoring/judgement math, parsers,
-                            # ghost-tap accuracy/flag math
-node tools/smoke.js         # 49 checks: boots the real scripts headlessly and
+                            # ghost-tap math — loads songs.js + every
+                            # songs/*.js drop-in file, checks unique ids
+node tools/smoke.js         # 59 checks: boots the real scripts headlessly and
                             # plays full runs — perfect bot (S rank, 100% acc),
-                            # fail bot, pause freeze, input guards, unlocks
-node tools/mash-check.js    # 28 checks: anti-mash regression — ghost-tap
+                            # fail bot, pause freeze, input guards, unlocks,
+                            # bonus-track flow (column, unlock, NEXT rule)
+node tools/mash-check.js    # 31 checks: anti-mash regression — ghost-tap
                             # penalties, blind mash bots (60/200 ms) FAIL all
-                            # 5 tracks, timed bot still clears all 5.
-                            # Pre-fix this tool fails 14 checks (mashers clear
-                            # every track); post-fix all pass
-node ../.devtools/nb-driver.js   # 41 checks in real Chrome: live key-event bot,
+                            # 6 tracks, timed bot still clears all 6.
+                            # Pre-fix this tool failed 14 checks (mashers
+                            # cleared every track); post-fix all pass
+node ../.devtools/nb-driver.js   # 45 checks in real Chrome: live key-event bot,
                             # pause clock-freeze probe, OfflineAudioContext
                             # render (24/24 kicks on the beat grid), results,
-                            # fail, localStorage, screenshots -> /tmp/nb-shots
+                            # fail, localStorage, bonus column, screenshots
+                            # -> /tmp/nb-shots
 ```
 
 ## Known limitations

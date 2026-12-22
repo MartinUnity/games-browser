@@ -209,3 +209,44 @@ fail within seconds; normal play should feel unchanged apart from occasional
 ghost-tap penalties. Work is committed on branch `fix-game25-anti-mash`
 (local only; push/PR on user request). Future games per Future Games section
 (game26 suggestion: Neon Ace card game).
+
+### 2026-12-22 — game25: bonus tracks + drop-in songs/ dir
+
+**User request:** bonus tracks selectable as they want (right-side column on
+the select screen), and an easier drop-in path for friend-contributed songs
+(a `songs/` dir was the user's idea). PR #23 (anti-mash) was merged first, so
+this branched fresh from main.
+
+**Done:** `bonus: true` flag on `defineSong` — always unlocked, shown in the
+BONUS column right of CAMPAIGN (stacks on narrow screens). `isUnlocked`
+scans back to the previous *campaign* track so interleaved bonus songs never
+break the progression chain; menu counter and NEXT TRACK walk the campaign
+only (NEXT hides on bonus results). Drop-in convention: one self-contained
+file per track in `game25/songs/` + one `<script>` line in index.html after
+songs.js (auto-discovery is impossible under the file:// no-fetch rule).
+First drop-in: `songs/ave-maria-pt2.js` — the friend's draft with quoting
+fixed. `chart-check.js` now globs `songs/*.js` and checks id uniqueness;
+smoke +10 bonus-flow checks; nb-driver +4; harness stub fixed so
+`innerHTML=""` clears children like a real browser.
+
+**Verified (runs in transcript):** pre-feature the new checks fail (smoke
+2 FAILs, nb-driver 3 FAILs — no bonus column exists); post-feature
+chart-check 65/65, smoke 59/59, mash-check 31/31 (mash bots fail the bonus
+track too; timed bot clears it 112/112), nb-driver 45/45 in real Chrome plus
+a select-screen screenshot showing both columns. Ave Maria chart mechanics:
+112 notes, min same-lane gap 0.577 s, all 4 lanes used, 36.9 s.
+
+**Files:** `game25/songs.js` (bonus flag), `game25/audio.js` (isUnlocked,
+clearedCount), `game25/game.js` (makeSongButton/buildSongList two columns,
+showResults NEXT rule, updateMenuCleared), `game25/index.html` (script tag,
+select markup), `game25/style.css` (columns), `game25/songs/ave-maria-pt2.js`
+(new), `game25/tools/{chart-check,smoke,harness}.js`, `.devtools/nb-driver.js`,
+`game25/README.md` (Adding-tracks guide), `docs/MODULES.md`,
+`docs/history/CHANGELOG.md`, `AGENTS.md` (tool counts), root `index.html` +
+`README.md` (card/row wording), `BACKLOG.md`.
+
+**Next step:** user reviews/merges the PR, then ears-checks whether Ave Maria
+actually sounds like Ave Maria (mechanics validated; the tune is ears-only).
+Friend adds more tracks by copying `songs/ave-maria-pt2.js` + one script
+line + `node game25/tools/chart-check.js`. Future games per Future Games
+section (game26 suggestion: Neon Ace card game).

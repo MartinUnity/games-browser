@@ -317,6 +317,37 @@ async function main() {
   const homeHref = await page.evaluate(() => document.getElementById("btn-home").getAttribute("href"));
   check("home link points at the game menu", homeHref === "../index.html", homeHref);
 
+  // ---------- bonus tracks (drop-in game25/songs/ files) ----------
+  await page.click("#btn-play");
+  await sleep(250);
+  const bonusInfo = await page.evaluate(() => {
+    const el = document.getElementById("bonus-list");
+    if (!el) return null;
+    const btns = [...el.querySelectorAll(".song-btn")];
+    return {
+      count: btns.length,
+      locked: btns.filter((b) => b.className.includes("locked")).length,
+      titles: btns.map((b) => b.querySelector(".s-title").textContent),
+    };
+  });
+  check("bonus column present with 1 unlocked track",
+    !!bonusInfo && bonusInfo.count === 1 && bonusInfo.locked === 0,
+    JSON.stringify(bonusInfo));
+  if (bonusInfo && bonusInfo.count > 0) {
+    await page.click("#bonus-list .song-btn");
+    await sleep(350);
+    check("bonus track starts playing", (await page.evaluate(() => G.state)) === "playing");
+    check("bonus song flagged in data", await page.evaluate(() => !!G.song && G.song.bonus === true),
+      await page.evaluate(() => G.song && G.song.id));
+    await shot("bonus-playing");
+    await page.evaluate(() => quitToMenu());
+    await sleep(200);
+    check("back to menu after bonus quit", (await page.evaluate(() => G.state)) === "menu");
+  } else {
+    check("bonus track starts playing", false, "no bonus button found");
+    check("bonus song flagged in data", false, "no bonus button found");
+  }
+
   // ---------- summary ----------
   check("no console/page errors in entire run", errors.length === 0, errors.slice(0, 5).join(" | "));
   if (warnings.length) console.log(`  (ignored warnings: ${warnings.length})`);

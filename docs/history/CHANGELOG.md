@@ -2,6 +2,39 @@
 
 One entry per significant change, newest first. Written for future maintainers: why the change exists, what the user asked for, what alternatives were rejected — not a diff summary.
 
+## 2026-12-22 — game25: bonus tracks + drop-in songs/ directory
+
+**What:** User request (after a friend hand-wrote a `defineSong` draft):
+bonus tracks selectable in any order, shown in their own column on the right
+of the select screen, and a drop-in mechanism so friends can add songs
+without editing shared files.
+
+**What changed:** `defineSong` accepts `bonus: true` (always unlocked, BONUS
+column); the select screen is now two columns (campaign left, bonus right,
+stacking on narrow screens); `BestScores.isUnlocked` scans back to the
+previous *campaign* track so interleaved bonus songs never break the chain;
+`clearedCount()` and the menu counter count campaign only; NEXT TRACK hides
+on bonus results and never walks into a bonus track. New drop-in convention:
+one self-contained file per track in `game25/songs/`, loaded via one
+`<script>` line in index.html after songs.js — first contribution:
+`songs/ave-maria-pt2.js` (friend's draft, quoting fixed). `chart-check.js`
+now loads and validates every `songs/*.js` file and checks id uniqueness;
+smoke/nb-driver gained bonus-flow checks; the harness stub was fixed so
+`innerHTML=""` clears children like a real browser.
+
+**Verification (runs in transcript):** pre-feature the new checks fail
+(smoke 2 FAILs, nb-driver 3 FAILs — no bonus column exists); post-feature
+chart-check 65/65 (Ave Maria validated: 112 notes, min same-lane gap
+0.577 s, all 4 lanes used), smoke 59/59, mash-check 31/31 (mash bots fail
+the bonus track too; timed bot clears it 112/112 perfect), nb-driver 45/45
+in real Chrome including a screenshot of the two-column select screen.
+
+**Alternatives rejected:** auto-discovering a songs/ folder — impossible
+under the file:// + no-fetch rule (golden rule 1), so drop-in costs one
+script line per track; a single shared bonus-songs.js — merge conflicts
+between contributors; moving the 5 built-in tracks into songs/ as well —
+churn on verified code with no benefit.
+
 ## 2026-12-22 — Fixed game25: anti-mash ghost-tap penalty (golden rule 22)
 
 **What:** User report: press+release D+F+J+K (all four lanes, as fast as

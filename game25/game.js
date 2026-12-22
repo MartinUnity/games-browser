@@ -260,7 +260,9 @@ function quitToMenu() {
 /* ------------------------------------------------------------------ HUD -- */
 function updateMenuCleared() {
   const el = $("menu-cleared");
-  if (el) el.textContent = `TRACKS CLEARED ${BestScores.clearedCount()}/${SONGS.length}`;
+  if (!el) return;
+  const campaignTotal = SONGS.filter((s) => !s.bonus).length;
+  el.textContent = `TRACKS CLEARED ${BestScores.clearedCount()}/${campaignTotal}`;
 }
 
 function showResults() {
@@ -285,7 +287,12 @@ function showResults() {
 
   $("res-new").classList.toggle("hidden", !r.isNew);
   $("res-entry").classList.toggle("hidden", !r.isNew);
-  $("btn-next").classList.toggle("hidden", G.songIndex + 1 >= SONGS.length);
+  // NEXT only walks the campaign progression: hidden on bonus tracks, after
+  // the last campaign track, or while the next campaign track is locked.
+  const nextSong = SONGS[G.songIndex + 1];
+  const hasNext = !G.song.bonus && !!nextSong && !nextSong.bonus &&
+    BestScores.isUnlocked(G.songIndex + 1);
+  $("btn-next").classList.toggle("hidden", !hasNext);
   if (r.isNew) {
     setTimeout(() => {
       const el = $("res-input");
@@ -308,32 +315,45 @@ function hideOverlays() {
   document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
 }
 
+function makeSongButton(song, i) {
+  const unlocked = BestScores.isUnlocked(i);
+  const best = BestScores.get(song.id);
+  const btn = document.createElement("button");
+  btn.className = "song-btn" + (unlocked ? "" : " locked");
+  btn.style.setProperty("--song-color", song.color);
+  const stars = "★".repeat(song.difficulty) + "☆".repeat(5 - song.difficulty);
+  const bestText = best
+    ? `BEST ${best.score} · ${best.grade}${best.fc ? " · FC" : ""}`
+    : (unlocked ? "NOT PLAYED YET" : "🔒 CLEAR THE PREVIOUS TRACK");
+  btn.innerHTML =
+    `<span class="s-title">${escapeHtml(song.title)}</span>` +
+    `<span class="s-sub">${escapeHtml(song.subtitle)}</span>` +
+    `<span class="s-meta">${song.bpm} BPM · ${stars}</span>` +
+    `<span class="s-best">${escapeHtml(bestText)}</span>`;
+  if (unlocked) {
+    btn.addEventListener("click", () => {
+      Audio.init();
+      startSong(i);
+    });
+  }
+  return btn;
+}
+
+// Select screen: campaign tracks on the left, bonus tracks (always open) on
+// the right. Bonus songs are appended at the end of SONGS so campaign indices
+// and existing save data stay stable.
 function buildSongList() {
   const list = $("song-list");
+  const bonusList = $("bonus-list");
   list.innerHTML = "";
+  bonusList.innerHTML = "";
+  let bonusCount = 0;
   SONGS.forEach((song, i) => {
-    const unlocked = BestScores.isUnlocked(i);
-    const best = BestScores.get(song.id);
-    const btn = document.createElement("button");
-    btn.className = "song-btn" + (unlocked ? "" : " locked");
-    btn.style.setProperty("--song-color", song.color);
-    const stars = "★".repeat(song.difficulty) + "☆".repeat(5 - song.difficulty);
-    const bestText = best
-      ? `BEST ${best.score} · ${best.grade}${best.fc ? " · FC" : ""}`
-      : (unlocked ? "NOT PLAYED YET" : "🔒 CLEAR THE PREVIOUS TRACK");
-    btn.innerHTML =
-      `<span class="s-title">${escapeHtml(song.title)}</span>` +
-      `<span class="s-sub">${escapeHtml(song.subtitle)}</span>` +
-      `<span class="s-meta">${song.bpm} BPM · ${stars}</span>` +
-      `<span class="s-best">${escapeHtml(bestText)}</span>`;
-    if (unlocked) {
-      btn.addEventListener("click", () => {
-        Audio.init();
-        startSong(i);
-      });
-    }
-    list.appendChild(btn);
+    const btn = makeSongButton(song, i);
+    if (song.bonus) { bonusList.appendChild(btn); bonusCount++; }
+    else list.appendChild(btn);
   });
+  $("bonus-col").classList.toggle("hidden", bonusCount === 0);
 }
 
 // Generic score submit (rule 10): looks the initials input up by several
