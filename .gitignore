@@ -2,3 +2,6 @@
 .devtools/node_modules/
 .devtools/.npm-cache/
 .devtools/logs/
+_deploy/
+sync-to-pv.sh
+docs/
